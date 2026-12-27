@@ -33,4 +33,4 @@ A Homebridge plugin for a wired Tado V3/V3+ thermostat, in plain JavaScript with
 ## Texts
 
 - Keep the settings page, README and change list short and plain.
-- Say "verified" only about something seen with a real Tado bridge or a real Apple Home, with the date.
+- Say "verified" only about something seen with a real Tado bridge or a real Apple Home.
