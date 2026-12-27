@@ -115,7 +115,7 @@ Allow multicast DNS (UDP 5353) and the thermostat's own UDP port, from your own 
 
 Apple does not document what a thermostat needs for this. The plugin does what tests by gongloo found, see [Credits](#credits-and-license). That includes identifying itself to Apple Home as an **Aqara Thermostat Hub W200**, which it is not.
 
-This is a workaround for use in your own home, so do not publish this plugin. It also uses internal parts of Homebridge, and was tested with Homebridge 2.6.0. An iOS or Homebridge update may break it.
+This is a workaround. It also uses internal parts of Homebridge, and was tested with Homebridge 2.6.0. An iOS or Homebridge update may break it.
 
 ## Removal
 
