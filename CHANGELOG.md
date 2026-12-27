@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+
+- **Humidity is part of the thermostat now,** not a separate sensor in Apple Home. If you still see the old sensor, remove the thermostat from Apple Home and add it again.
+
 ## 1.1.0
 
 - **New name.** The plugin is now called `homebridge-tado-v3-adaptive-temperature`, and its platform `TadoV3AdaptiveTemperature`.
