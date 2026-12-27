@@ -38,8 +38,8 @@ export class TadoV3Platform {
         const set=(cluster,values)=>api.matter.updateAccessoryState(accessory.UUID,cluster,values);
         const tado=TadoV3Platform.openTado(tadoDir(api.user.storagePath()),{room:config.room||undefined});
         sync=link({log,tado,
-          async show({current,humidity,target,heat}){
-            const values={localTemperature:current===null?null:Math.round(current*100)};
+          async show({current,humidity,heating,target,heat}){
+            const values={localTemperature:current===null?null:Math.round(current*100),thermostatRunningState:{heat:heating}};
             if(target!==undefined)values.occupiedHeatingSetpoint=Math.round(target*100);
             if(heat!==undefined)values.systemMode=heat?SystemMode.Heat:SystemMode.Off;
             await set('thermostat',values);

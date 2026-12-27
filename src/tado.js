@@ -83,7 +83,7 @@ export function thermostats({accessories}){
       return {name:find(0x23,all)?.value,
         details:{manufacturer:text(0x20),model:text(0x21),serialNumber:text(0x30),firmwareRevision:text(0x52)},min:target?.minValue??5,max:target?.maxValue??25,
         // Humidity may sit in the thermostat or in a sensor of its own next to it.
-        ids:{current:key(find(0x11)),target:key(target),mode:key(find(0x33)),humidity:key(find(0x10)??find(0x10,all))}};
+        ids:{current:key(find(0x11)),target:key(target),mode:key(find(0x33)),heating:key(find(0xf)),humidity:key(find(0x10)??find(0x10,all))}};
     });
   });
 }
@@ -134,7 +134,8 @@ export function openTado(dir,{room,timeout=15000}={}){
     const current=value(ids.current),target=value(ids.target),humidity=value(ids.humidity),mode=value(ids.mode);
     if(!Number.isFinite(current)||!Number.isFinite(target)||![OFF,HEAT,AUTO].includes(mode))
       throw Error('the Tado bridge gave no usable temperature or mode');
-    return {current,target,heat:mode!==OFF,auto:mode===AUTO,humidity:Number.isFinite(humidity)?humidity:null};
+    // Heat says whether the heating is on, heating whether the Tado asks for heat right now.
+    return {current,target,heat:mode!==OFF,auto:mode===AUTO,heating:value(ids.heating)===HEAT,humidity:Number.isFinite(humidity)?humidity:null};
   };
   return {
     read:()=>attempt(get),

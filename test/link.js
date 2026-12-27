@@ -4,7 +4,7 @@ import {link} from '../src/link.js';
 import {thermostats} from '../src/tado.js';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function setup(options={}){
-  const now={current:19.4,target:20,heat:true,auto:false,humidity:48},writes=[],shows=[],lines=[];
+  const now={current:19.4,target:20,heat:true,auto:false,heating:true,humidity:48},writes=[],shows=[],lines=[];
   const say=level=>(...a)=>lines.push(level+' '+a.join(' '));
   const room={target:20,heat:true};
   const it={now,writes,shows,lines,room,down:false,lag:false};
@@ -63,7 +63,7 @@ test('ignores the old value the Tado still reports, but not for ever',async()=>{
 test('survives losing the bridge, keeps the wish and hides old temperatures',async()=>{
   const t=setup({every:20,stale:50});await t.sync.run();
   t.down=true;t.apple({target:17});await sleep(150);
-  assert.deepEqual(t.writes,[]);assert.deepEqual(t.shows.at(-1),{current:null,humidity:null});
+  assert.deepEqual(t.writes,[]);assert.deepEqual(t.shows.at(-1),{current:null,humidity:null,heating:false});
   assert.equal(t.lines.filter(l=>/warn No contact/.test(l)).length,1);
   assert.equal(t.lines.filter(l=>/error No contact/.test(l)).length,1);
   t.down=false;await sleep(80);
@@ -93,19 +93,19 @@ test('a refused change is dropped and reading goes on',async()=>{
 test('finds the thermostat, also with a separate humidity sensor',()=>{
   const c=(type,iid,value)=>({type,iid,value}),long=t=>`000000${t}-0000-1000-8000-0026BB765291`;
   const [t,...rest]=thermostats({accessories:[{aid:1,services:[{type:'3E',characteristics:[c('23',2,'Bridge')]}]},
-    {aid:2,services:[{type:'3E',characteristics:[c('23',2,'Hall')]},{type:long('4A'),characteristics:[c(long('11'),5),{...c('35',6),minValue:5,maxValue:25},c('33',7)]},{type:'82',characteristics:[c('10',9)]}]}]});
+    {aid:2,services:[{type:'3E',characteristics:[c('23',2,'Hall')]},{type:long('4A'),characteristics:[c(long('11'),5),{...c('35',6),minValue:5,maxValue:25},c('33',7),c('F',8)]},{type:'82',characteristics:[c('10',9)]}]}]});
   assert.equal(rest.length,0);
-  assert.deepEqual(t,{name:'Hall',details:{manufacturer:'',model:'',serialNumber:'',firmwareRevision:''},min:5,max:25,ids:{current:'2.5',target:'2.6',mode:'2.7',humidity:'2.9'}});
+  assert.deepEqual(t,{name:'Hall',details:{manufacturer:'',model:'',serialNumber:'',firmwareRevision:''},min:5,max:25,ids:{current:'2.5',target:'2.6',mode:'2.7',heating:'2.8',humidity:'2.9'}});
 });
 test('without a linked bridge shows nothing, sends nothing and picks up the link by itself',async()=>{
   const t=setup({every:20});t.unlinked=true;
   await t.sync.run();t.apple({target:23});await sleep(60);
-  assert.deepEqual(t.shows,[{current:null,humidity:null}]);
+  assert.deepEqual(t.shows,[{current:null,humidity:null,heating:false}]);
   assert.equal(t.lines.length,1);assert.match(t.lines[0],/No Tado bridge is linked/);
   t.unlinked=false;await sleep(60);
   assert.deepEqual(t.writes,[]);assert.equal(t.room.target,20);assert.equal(t.shows.at(-1).current,19.4);
   t.unlinked=true;await sleep(60);
-  assert.deepEqual(t.shows.at(-1),{current:null,humidity:null});
+  assert.deepEqual(t.shows.at(-1),{current:null,humidity:null,heating:false});
   await t.sync.stop();
 });
 test('reads at once when the bridge reports a change, together with the rest',async()=>{
@@ -117,5 +117,8 @@ test('reads at once when the bridge reports a change, together with the rest',as
   t.apple({target:19});t.report();await sleep(20);t.report();await sleep(20);
   assert.deepEqual(t.writes.map(w=>w.target),[19]);assert.equal(t.room.target,19);
   assert.equal(t.lines.filter(l=>/Changed on/.test(l)).length,1);
+  // The room is warm enough, so the Tado stops asking for heat. That changes nothing else.
+  t.now.heating=false;t.report();await sleep(20);
+  assert.deepEqual(t.shows.slice(-2).map(s=>s.heating),[true,false]);assert.equal(t.writes.length,1);assert.equal(t.room.heat,true);
   await t.sync.stop();const n=t.shows.length;t.report();await sleep(20);assert.equal(t.shows.length,n);
 });

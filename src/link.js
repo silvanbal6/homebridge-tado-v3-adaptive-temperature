@@ -48,7 +48,7 @@ export function link({tado,show:display,log,every=30000,delay=400,settle=60000,s
     const summary=`${state.current} °C${state.humidity===null?'':`, ${state.humidity} % humidity`}, ${state.heat?`target ${state.target} °C`:'off'}${state.auto?' on its own schedule':''}`;
     if(!known||failedSince)log.info('Tado: %s',summary);
     failedSince=undefined;reported=false;
-    const values={current:state.current,humidity:state.humidity};
+    const values={current:state.current,humidity:state.humidity,heating:state.heating};
     // Right after a change the Tado can still report the old value.
     if(sent&&!same(state,sent)&&Date.now()<sent.until)return show(values);
     if(sent&&!same(state,sent))log.warn('The Tado did not keep %s and is now at %s',text(sent),text(state));
@@ -65,14 +65,14 @@ export function link({tado,show:display,log,every=30000,delay=400,settle=60000,s
       if(stopped)return;
       if(e.code==='UNLINKED'){
         known=wanted=sent=failedSince=undefined;
-        if(reported!=='unlinked'){log.warn('No Tado bridge is linked. Link it in the plugin settings.');await show({current:null,humidity:null})}
+        if(reported!=='unlinked'){log.warn('No Tado bridge is linked. Link it in the plugin settings.');await show({current:null,humidity:null,heating:false})}
         reported='unlinked';
         return;
       }
       failedSince??=Date.now();
       if(!reported)log.warn('No contact with the Tado: %s. Trying again.',e.message);
       const old=Date.now()-failedSince>=stale;
-      if(old&&reported!=='stale'){log.error('No contact with the Tado for a while. Apple Home no longer shows its temperature.');await show({current:null,humidity:null})}
+      if(old&&reported!=='stale'){log.error('No contact with the Tado for a while. Apple Home no longer shows its temperature.');await show({current:null,humidity:null,heating:false})}
       reported=old?'stale':true;
     });
     await running;

@@ -13,7 +13,7 @@ const {Accessory,Bridge,Characteristic:C,Service,HAPStorage,uuid}=hap;
 const base=mkdtempSync(join(tmpdir(),'tado-bridge-')),dir=join(base,'tado-v3'),code='246-81-357';
 HAPStorage.setCustomStoragePath(join(base,'hap'));
 let port=45811,bridge,room;
-const state={current:19.4,target:20,mode:3,humidity:48},sets=[];
+const state={current:19.4,target:20,mode:3,heating:1,humidity:48},sets=[];
 async function start(){
   bridge=new Bridge('tado Internet Bridge Test',uuid.generate('b'));
   bridge.getService(Service.AccessoryInformation).setCharacteristic(C.Model,'tado Internet Bridge');
@@ -22,7 +22,7 @@ async function start(){
   room=accessory.addService(Service.Thermostat,'Hall');
   const on=(type,key)=>room.getCharacteristic(type).onGet(()=>state[key]).onSet(v=>{sets.push([key,v]);state[key]=v});
   on(C.CurrentTemperature,'current');on(C.TargetTemperature,'target').setProps({minValue:5,maxValue:25,minStep:0.1});
-  on(C.TargetHeatingCoolingState,'mode').setProps({validValues:[0,1,3]});on(C.CurrentRelativeHumidity,'humidity');
+  on(C.TargetHeatingCoolingState,'mode').setProps({validValues:[0,1,3]});on(C.CurrentRelativeHumidity,'humidity');on(C.CurrentHeatingCoolingState,'heating');
   bridge.addBridgedAccessory(accessory);
   await bridge.publish({username:'0E:11:22:33:44:55',pincode:code,port,category:2,advertiser:'ciao'});
 }
@@ -66,7 +66,7 @@ test('pair, read, control, reconnect and release',{timeout:90000},async t=>{
   assert.equal(statSync(pairingFile(dir)).mode&0o777,0o600);
   assert.ok(!readFileSync(pairingFile(dir),'utf8').includes(code),'the code is not saved');
   const status=await ui.ask('/status',{});
-  assert.deepEqual(status,{linked:true,rooms:['Hall'],now:{current:19.4,target:20,heat:true,auto:true,humidity:48}});
+  assert.deepEqual(status,{linked:true,rooms:['Hall'],now:{current:19.4,target:20,heat:true,auto:true,heating:true,humidity:48}});
   await assert.rejects(ui.ask('/link',{id,code}),/Already linked/);
   assert.match((await ui.ask('/status',{room:'Attic'})).error,/One thermostat|expected one|Expected one/);
   // In use by something else, as with Apple Home now.
@@ -84,7 +84,7 @@ test('pair, read, control, reconnect and release',{timeout:90000},async t=>{
   assert.ok(!/246|\d{3}-\d{2}-\d{3}/.test(ui.output.replaceAll(base,'')),'no code in the log');
   ui=page();
   const tado=openTado(dir,{timeout:4000});
-  assert.deepEqual(await tado.read(),{current:19.4,target:20,heat:true,auto:true,humidity:48});
+  assert.deepEqual(await tado.read(),{current:19.4,target:20,heat:true,auto:true,heating:true,humidity:48});
   const details={manufacturer:'tado',model:'ST01',serialNumber:'RU0000000001',firmwareRevision:'54.20'};
   assert.deepEqual(await tado.details(),details);
   assert.deepEqual(sets,[],'reading changes nothing');
@@ -100,6 +100,8 @@ test('pair, read, control, reconnect and release',{timeout:90000},async t=>{
   tado.watch(()=>{reports++});await tado.read();await new Promise(r=>setTimeout(r,300));reports=0;
   elsewhere(C.TargetTemperature,'target',19);await reported();
   assert.equal((await tado.read()).target,19);
+  elsewhere(C.CurrentHeatingCoolingState,'heating',0);await reported();
+  assert.deepEqual([(await tado.read()).heating,(await tado.read()).heat],[false,true],'on, but not heating now');
   // Refused by the bridge: reading goes on over the same connection.
   room.getCharacteristic(C.TargetTemperature).onSet(()=>{throw new hap.HapStatusError(-70402)});
   await assert.rejects(tado.write({target:23,heat:true}),{code:'REFUSED'});assert.equal((await tado.read()).current,19.4);
