@@ -1,0 +1,20 @@
+{
+  "pluginAlias": "TadoV3Matter",
+  "pluginType": "platform",
+  "singular": true,
+  "customUi": true,
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "title": "Name",
+        "default": "Tado"
+      },
+      "room": {
+        "type": "string",
+        "title": "Tado room"
+      }
+    }
+  }
+}

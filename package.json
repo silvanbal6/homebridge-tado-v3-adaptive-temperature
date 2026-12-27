@@ -1,0 +1,38 @@
+{
+  "name": "homebridge-tado-v3-matter",
+  "version": "1.0.2",
+  "displayName": "Homebridge Tado V3 Adaptive Temperature",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "keywords": [
+    "homebridge-plugin"
+  ],
+  "engines": {
+    "node": ">=22.14",
+    "homebridge": "^2.6.0"
+  },
+  "scripts": {
+    "test": "node --test room.test.js link.test.js",
+    "test:bridge": "unshare -rn sh -c 'ip link set lo up; ip link add d0 type dummy; ip link set d0 multicast on up; ip addr add 10.9.9.1/24 dev d0; ip route add default dev d0; sleep 1; node --test bridge.test.js'"
+  },
+  "description": "Matter heating thermostat with Adaptive Temperature for a Tado V3 over the local network",
+  "files": [
+    "index.js",
+    "thermostat.js",
+    "adaptive.js",
+    "link.js",
+    "tado.js",
+    "homebridge-ui",
+    "config.schema.json"
+  ],
+  "devDependencies": {
+    "@homebridge/hap-nodejs": "^2.4.0",
+    "@matter/main": "0.18.2",
+    "@matter/nodejs": "0.18.2"
+  },
+  "dependencies": {
+    "hap-controller": "0.10.2",
+    "@homebridge/plugin-ui-utils": "2.3.1"
+  }
+}

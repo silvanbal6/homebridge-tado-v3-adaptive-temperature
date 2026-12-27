@@ -1,0 +1,176 @@
+import {afterEach,test} from 'node:test';
+import assert from 'node:assert/strict';
+import {EventEmitter} from 'node:events';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import './offline.js';
+import register,{TadoV3Platform} from './index.js';
+import {identity} from './adaptive.js';
+const {ServerNode,Endpoint,Environment,Logger,LogLevel}=await import('@matter/main');
+const devices=await import('@matter/main/devices/thermostat');
+const {HumiditySensorDevice}=await import('@matter/main/devices/humidity-sensor');
+const {Thermostat}=await import('@matter/main/clusters/thermostat');
+const {TlvAny,TlvObject,TlvOptionalField,TlvBoolean,TlvByteString,TlvUInt32}=await import('@matter/main/types');
+Logger.level=LogLevel.ERROR;
+// Through bytes, as over the network. A stream built in memory loses its booleans in matter.js.
+const encode=o=>TlvAny.decode(TlvObject(Object.fromEntries(Object.entries(o).map(([n,v])=>[`f${n}`,
+  TlvOptionalField(Number(n),typeof v==='boolean'?TlvBoolean:typeof v==='number'?TlvUInt32:TlvByteString)])))
+  .encode(Object.fromEntries(Object.entries(o).map(([n,v])=>[`f${n}`,v]))));
+const running=[];
+afterEach(()=>{for(const api of running.splice(0))api.emit('shutdown')});
+function setup(config,{matter=true,internal=true,starts=true}={}){
+  const lines={info:[],warn:[],error:[]},published=[];
+  const log=Object.fromEntries(Object.keys(lines).map(k=>[k,(...a)=>lines[k].push(a.join(' '))]));
+  const api=Object.assign(new EventEmitter(),{user:{storagePath:()=>'/hb'}});
+  if(matter)api.matter={
+    deviceTypes:{Thermostat:devices.ThermostatDevice,HumiditySensor:HumiditySensorDevice},deviceRequirements:{Thermostat:devices.ThermostatRequirements},
+    types:{Thermostat},uuid:{generate:()=>'11111111-2222-4333-8444-555555555555'}
+  };
+  // The internal Homebridge 2.6 publishing step.
+  if(internal){
+    const pending=new Map();
+    api._matterManager={ownsAccessory:id=>starts&&published.some(([,list])=>list[0].UUID===id)};
+    api._addPendingExternalRegistration=(id,done)=>pending.set(id,done);
+    api.on('publishExternalMatterAccessories',(list,id)=>{
+      published.push([list[0]._associatedPlugin,list]);
+      pending.get(id)();
+    });
+  }
+  TadoV3Platform.ServerLifecycle=class{start(deps){return deps.commissioningManager}};
+  let Platform;
+  api.registerPlatform=(plugin,name,type)=>{assert.deepEqual([plugin,name],['homebridge-tado-v3-matter','TadoV3Matter']);Platform=type};
+  register(api);
+  new Platform(log,config,api);
+  if(api.matter)api.matter.updateAccessoryState??=async()=>{};
+  running.push(api);
+  return {api,lines,published,launch:async()=>{api.emit('didFinishLaunching');for(let i=0;i<200&&!lines.info.length&&!lines.error.length&&!lines.warn.length&&config;i++)await new Promise(r=>setTimeout(r,20))}};
+}
+test('does nothing without a configuration',async()=>{
+  const run=setup();
+  await run.launch();
+  assert.equal(run.published.length,0);
+});
+test('keeps Matter out of the home folder',()=>{
+  delete process.env.MATTER_STORAGE_PATH;
+  setup({});
+  assert.equal(process.env.MATTER_STORAGE_PATH,'/hb/matter');
+  process.env.MATTER_STORAGE_PATH='/chosen';
+  setup({});
+  assert.equal(process.env.MATTER_STORAGE_PATH,'/chosen');
+});
+test('explains that Matter must be enabled',async()=>{
+  const run=setup({},{matter:false});
+  await run.launch();
+  assert.match(run.lines.error[0],/Enable Matter/);
+});
+test('reports an unsupported Homebridge or a server that did not start',async()=>{
+  for(const [option,message] of [[{internal:false},/Tested with 2\.6\.0/],[{starts:false},/could not start/]]){
+    const run=setup({},option);
+    await run.launch();
+    assert.match(run.lines.error[0],message);
+    assert.deepEqual(run.lines.info,[]);
+  }
+});
+test('uses the known model numbers for this accessory only',async()=>{
+  const run=setup({});
+  await run.launch();
+  const {serialNumber}=run.published[0][1][0],server=new TadoV3Platform.ServerLifecycle();
+  const start=config=>server.start({config,commissioningManager:{vendorId:0xfff1,productId:0x8001}});
+  assert.deepEqual(start({externalAccessory:true,serialNumber}),identity);
+  for(const other of [{externalAccessory:true,serialNumber:'other'},{serialNumber}])
+    assert.deepEqual(start(other),{vendorId:0xfff1,productId:0x8001});
+});
+test('stays available without a linked bridge',async()=>{
+  const run=setup({});
+  await run.launch();
+  assert.equal(run.published.length,1);
+  for(let i=0;i<50&&!run.lines.warn.length;i++)await new Promise(r=>setTimeout(r,20));
+  assert.match(run.lines.warn[0],/No Tado bridge is linked/);
+  run.api.emit('shutdown');
+});
+test('shows no made-up values and reads first',async()=>{
+  const calls=[];
+  const old=TadoV3Platform.openTado;
+  TadoV3Platform.openTado=()=>({details:async()=>({serialNumber:'RU1',model:'ST01'}),limit:v=>v,close:async()=>{},write:async()=>calls.push('write'),read:async()=>{calls.push('read');return {current:19.4,target:20,heat:true,auto:false,humidity:48}}});
+  try{
+    const run=setup({}),updates=[];
+    run.api.matter.updateAccessoryState=async(id,cluster,values,part)=>updates.push([cluster,values,part]);
+    await run.launch();
+    for(let i=0;i<50&&updates.length<2;i++)await new Promise(r=>setTimeout(r,20));
+    const {clusters:{thermostat},parts:[{clusters:{relativeHumidityMeasurement}}]}=run.published[0][1][0];
+    assert.deepEqual([thermostat.localTemperature,relativeHumidityMeasurement.measuredValue],[null,null]);
+    assert.deepEqual(updates,[['thermostat',{localTemperature:1940,occupiedHeatingSetpoint:2000,systemMode:4},undefined],['relativeHumidityMeasurement',{measuredValue:4800},'humidity']]);
+    assert.deepEqual(calls,['read']);
+    const {serialNumber,model,manufacturer}=run.published[0][1][0];
+    assert.deepEqual([serialNumber,model,manufacturer],['RU1','ST01','tado']);
+    run.api.emit('shutdown');
+  }finally{TadoV3Platform.openTado=old}
+});
+test('publishes one external thermostat that follows and holds presets',async()=>{
+  const run=setup({});
+  await run.launch();
+  assert.deepEqual(run.lines.error,[]);
+  assert.equal(run.published.length,1);
+  const [plugin,[accessory,...others]]=run.published[0];
+  assert.equal(plugin,'homebridge-tado-v3-matter');
+  assert.equal(others.length,0);
+  // Run the definition on a real Matter node, without network interfaces.
+  const dir=mkdtempSync(join(tmpdir(),'tado-test-'));
+  Environment.default.vars.set('storage.path',dir);
+  const node=await ServerNode.create({id:'test',network:{port:55581}});
+  try{
+    const room=new Endpoint(accessory.deviceType,{id:'room',...accessory.clusters,
+      parts:accessory.parts.map(p=>new Endpoint(p.deviceType,{id:p.id,...p.clusters}))});
+    await node.add(room);
+    assert.equal(room.parts.get('humidity').state.relativeHumidityMeasurement.measuredValue,null);
+    const s=()=>room.state.thermostat,lock=async({thermostat,context:{transaction}})=>{await transaction.addResources(thermostat);await transaction.begin();return thermostat};
+    // A change can lead to further ones. Give each its turn, also on a busy computer.
+    const settle=async()=>{for(let i=0;i<4;i++){await new Promise(r=>setTimeout(r,25));await room.act(async agent=>{await lock(agent)})}};
+    // Wait for a running change first, as Matter does for commands from the network.
+    const act=async f=>{await room.act(async agent=>f(await lock(agent)));await settle()};
+    const now=()=>Math.floor(Date.now()/1000),near=(a,b)=>assert.ok(Math.abs(a-b)<4,`${a} is not near ${b}`);
+    const follow=(n,seconds=86400)=>act(t=>t.appleF3(encode({0:Uint8Array.of(n),1:seconds,2:false})));
+    const holding=(resume,minutes)=>act(t=>t.appleF9(encode(minutes?{0:resume,1:minutes}:{0:resume})));
+    const isHold=(resume,minutes=null)=>{
+      assert.deepEqual([s().activePresetHandle,s().temperatureSetpointHold,s().temperatureSetpointHoldDuration,s().appleManualHold,s().appleResumeAtNextEvent],[null,1,minutes,2,resume]);
+      if(minutes)near(s().setpointHoldExpiryTimestamp,now()+minutes*60);else assert.equal(s().setpointHoldExpiryTimestamp,null);
+    };
+    const isFollowing=(n,target)=>{
+      assert.deepEqual([[...s().activePresetHandle],[...s().appleScheduledPreset],s().occupiedHeatingSetpoint],[[n],[n],target]);
+      assert.deepEqual([s().temperatureSetpointHold,s().temperatureSetpointHoldDuration,s().setpointHoldExpiryTimestamp,s().appleManualHold,s().appleResumeAtNextEvent],[0,null,null,null,true]);
+    };
+    // Occupied, Unoccupied, GoingToSleep, Sleep and Vacation in the Matter preset scenario enumeration.
+    assert.deepEqual(s().presets.map(p=>[p.presetScenario,p.heatingSetpoint]),[[1,2100],[2,1600],[6,2100],[3,1800],[5,1300]]);
+    for(const [n,target] of [[1,2100],[2,1600],[4,1800],[5,1300]]){await follow(n);isFollowing(n,target);near(s().appleScheduledUntil,now()+86400)}
+    // A change by hand holds until the next event. Then the other two durations, and back.
+    await room.set({thermostat:{occupiedHeatingSetpoint:2250}});await settle();
+    isHold(true);assert.equal(s().occupiedHeatingSetpoint,2250);assert.deepEqual([...s().appleScheduledPreset],[5]);
+    await holding(false,180);isHold(false,180);
+    await holding(false);isHold(false);
+    await holding(true);isHold(true);
+    // End Hold returns to the preset.
+    await room.set({thermostat:{temperatureSetpointHold:0}});await settle();isFollowing(5,1300);
+    // So does a new preset, and a hold that runs out.
+    await room.set({thermostat:{occupiedHeatingSetpoint:2250}});await settle();await follow(1);isFollowing(1,2100);
+    await holding(false,60);await act(t=>{t.state.setpointHoldExpiryTimestamp=now()});await settle();isFollowing(1,2100);
+    // Writing the hold attributes directly.
+    await room.set({thermostat:{temperatureSetpointHoldDuration:30}});await settle();isHold(false,30);
+    await room.set({thermostat:{temperatureSetpointHoldDuration:90}});await settle();isHold(false,90);
+    await room.set({thermostat:{appleResumeAtNextEvent:true}});await settle();isHold(true);
+    await follow(1);
+    // Apple also writes a cooling temperature. Editing the active preset moves the target, another one does not.
+    await act(t=>{t.state.presets=t.state.presets.map(p=>({...p,coolingSetpoint:2500,heatingSetpoint:p.presetHandle[0]===1?2150:1500}))});
+    isFollowing(1,2150);assert.equal(s().presets[1].coolingSetpoint,2500);
+    await follow(2);isFollowing(2,1500);
+    // Turning it off keeps the target and starts no hold.
+    await room.set({thermostat:{appleEnabled:false}});await act(t=>t.appleF4(encode({})));
+    assert.deepEqual([s().activePresetHandle,s().appleScheduledPreset,s().appleScheduledUntil,s().temperatureSetpointHold,s().occupiedHeatingSetpoint],[null,null,null,0,1500]);
+    await room.set({thermostat:{occupiedHeatingSetpoint:2000}});await settle();assert.equal(s().temperatureSetpointHold,0);
+    // Bad input changes nothing.
+    await act(t=>{t.appleF3(encode({1:5}));t.appleF9(encode({}));t.appleF5(encode({}));t.appleF7(encode({}))});
+    await assert.rejects(act(t=>t.appleF3(encode({0:Uint8Array.of(9),1:5}))));
+    assert.equal(s().activePresetHandle,null);
+    assert.deepEqual(run.lines.error,[]);
+  }finally{await node.close();rmSync(dir,{recursive:true,force:true})}
+});
