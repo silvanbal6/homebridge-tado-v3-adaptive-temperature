@@ -84,8 +84,15 @@ export function adaptiveServer(Base,{AttributeModel,CommandModel,FieldModel,Clus
   const timers=new WeakMap();
   return class AdaptiveThermostatServer extends Extended{
     async initialize(){
+      const s=this.state,e=this.events,low=s.absMinHeatSetpointLimit,high=s.absMaxHeatSetpointLimit;
+      // Presets are saved, but the limits may have changed since. One preset outside them and Matter refuses every later edit.
+      const within=v=>Math.min(high,Math.max(low,v)),outside=p=>within(p.heatingSetpoint)!==p.heatingSetpoint;
+      if(s.persistedPresets?.some(outside))
+        s.persistedPresets=s.persistedPresets.map(p=>outside(p)?{...p,heatingSetpoint:within(p.heatingSetpoint)}:p);
+      const active=s.activePresetHandle,moved=within(s.occupiedHeatingSetpoint)!==s.occupiedHeatingSetpoint;
       await super.initialize();
-      const s=this.state,e=this.events;
+      // A target that only moves to stay within the limits is not a change by hand, so the preset stays active.
+      if(moved&&active!==null)super.setActivePresetRequest({presetHandle:active});
       if(s.temperatureSetpointHold===1&&s.temperatureSetpointHoldDuration&&s.setpointHoldExpiryTimestamp===null)
         s.setpointHoldExpiryTimestamp=now()+s.temperatureSetpointHoldDuration*60;
       const after=(event,method)=>this.reactTo(event,method,{offline:true,lock:true});

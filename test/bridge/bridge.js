@@ -85,7 +85,10 @@ test('pair, read, control, reconnect and release',{timeout:90000},async t=>{
   ui=page();
   const tado=openTado(dir,{timeout:4000});
   assert.deepEqual(await tado.read(),{current:19.4,target:20,heat:true,auto:true,heating:true,humidity:48});
-  const details={manufacturer:'tado',model:'ST01',serialNumber:'RU0000000001',firmwareRevision:'54.20'};
+  const details={manufacturer:'tado',model:'ST01',serialNumber:'RU0000000001',firmwareRevision:'54.20',min:5,max:25};
+  assert.deepEqual(await tado.details(),details);
+  // Kept by an older version, without the limits.
+  const {min,max,...older}=details;writeFileSync(join(dir,'thermostat.json'),JSON.stringify(older));
   assert.deepEqual(await tado.details(),details);
   assert.deepEqual(sets,[],'reading changes nothing');
   await tado.write({target:21.5,heat:true});

@@ -184,3 +184,39 @@ test('publishes one external thermostat that follows and holds presets',async()=
     assert.deepEqual(run.lines.error,[]);
   }finally{await node.close();rmSync(dir,{recursive:true,force:true})}
 });
+test('takes over the limits of the Tado, also for what was saved with other limits',async()=>{
+  const old=TadoV3Platform.openTado,dir=mkdtempSync(join(tmpdir(),'tado-test-'));
+  Environment.default.vars.set('storage.path',dir);
+  // The same thermostat after a restart, with what it had saved.
+  const during=async(limits,check)=>{
+    TadoV3Platform.openTado=()=>({details:async()=>limits,limit:v=>v,close:async()=>{},read:async()=>{throw Error('no')}});
+    const run=setup({});await run.launch();
+    const {deviceType,clusters}=run.published[0][1][0],node=await ServerNode.create({id:'limits',network:{port:55582}});
+    try{
+      const room=new Endpoint(deviceType,{id:'room',...clusters});await node.add(room);
+      const s=room.state.thermostat;
+      await check(room,()=>[s.absMinHeatSetpointLimit,s.minHeatSetpointLimit,s.maxHeatSetpointLimit,s.absMaxHeatSetpointLimit],()=>s.presets.map(p=>p.heatingSetpoint));
+    }finally{await node.close();run.api.emit('shutdown')}
+  };
+  const act=(room,f)=>room.act(async({thermostat,context:{transaction}})=>{await transaction.addResources(thermostat);await transaction.begin();f(thermostat)});
+  const write=(room,first)=>act(room,thermostat=>{thermostat.state.presets=thermostat.state.presets.map((p,i)=>i?p:{...p,heatingSetpoint:first})});
+  try{
+    await during({min:5,max:30},async(room,limits)=>{
+      assert.deepEqual(limits(),[500,500,3000,3000]);
+      await write(room,2800);await act(room,thermostat=>thermostat.setActivePresetRequest({presetHandle:Uint8Array.of(1)}));
+      assert.equal(room.state.thermostat.occupiedHeatingSetpoint,2800);
+    });
+    await during({min:5,max:25},async(room,limits,presets)=>{
+      assert.deepEqual(limits(),[500,500,2500,2500]);
+      assert.deepEqual([room.state.thermostat.occupiedHeatingSetpoint,presets()],[2500,[2500,1600,2100,1800,1300]]);
+      assert.deepEqual([...room.state.thermostat.activePresetHandle],[1]);
+      await write(room,2200);assert.equal(presets()[0],2200);
+      await assert.rejects(write(room,2600));
+    });
+    // Without a linked bridge the plugin does not know them yet.
+    await during({},async(room,limits)=>assert.deepEqual(limits(),[500,500,2500,2500]));
+    await during({min:5,max:30},async(room,limits,presets)=>{
+      assert.deepEqual(limits(),[500,500,3000,3000]);assert.equal(presets()[0],2200);
+    });
+  }finally{TadoV3Platform.openTado=old;rmSync(dir,{recursive:true,force:true})}
+});

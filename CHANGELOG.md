@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0
+
+- Apple Home uses the temperature range of your Tado, usually 5 to 25 °C, instead of 5 to 30 °C. Adaptive Temperature settings outside that range move to the nearest limit.
+
 ## 1.3.0
 
 - Tells Apple Home whether the Tado is heating right now, not only whether the heating is on.

@@ -1,6 +1,6 @@
 # Homebridge Tado V3 Adaptive Temperature
 
-[![Latest](https://img.shields.io/static/v1?label=latest&message=1.3.0&color=blue)](https://github.com/silvanbal6/homebridge-tado-v3-adaptive-temperature/releases)
+[![Latest](https://img.shields.io/static/v1?label=latest&message=1.4.0&color=blue)](https://github.com/silvanbal6/homebridge-tado-v3-adaptive-temperature/releases)
 [![Homebridge](https://img.shields.io/static/v1?label=homebridge&message=2.6%2B&color=purple&logo=homebridge&logoColor=white)](https://homebridge.io)
 [![Node.js](https://img.shields.io/static/v1?label=node&message=22%20%7C%2024%20%7C%2026&color=brightgreen&logo=nodedotjs&logoColor=white)](https://nodejs.org)
 
@@ -11,7 +11,7 @@ See [what changed](https://github.com/silvanbal6/homebridge-tado-v3-adaptive-tem
 
 ## What you get in Apple Home
 
-- **Thermostat:** current temperature, target temperature, heating on or off, and whether the Tado is heating right now
+- **Thermostat:** current temperature, target temperature within the limits of your Tado, heating on or off, and whether the Tado is heating right now
 - **Humidity:** inside the thermostat, not as a separate sensor
 - **Adaptive Temperature (optional):** Apple Home chooses between At Home, Away, Night and Extended Away. You set the temperature of each one there
 
@@ -53,13 +53,13 @@ You need:
 
    ```sh
    cd /var/lib/homebridge
-   npm install /path/to/homebridge-tado-v3-adaptive-temperature-1.3.0.tgz
+   npm install /path/to/homebridge-tado-v3-adaptive-temperature-1.4.0.tgz
    ```
 
    If you installed Homebridge yourself with `npm install -g`:
 
    ```sh
-   sudo npm install -g /path/to/homebridge-tado-v3-adaptive-temperature-1.3.0.tgz
+   sudo npm install -g /path/to/homebridge-tado-v3-adaptive-temperature-1.4.0.tgz
    ```
 
 4. Add the [configuration](#configuration) below.

@@ -139,16 +139,19 @@ export function openTado(dir,{room,timeout=15000}={}){
   };
   return {
     read:()=>attempt(get),
-    // What the thermostat says about itself. Kept, so it is the same after a start without the bridge.
+    // What the thermostat says about itself, with its limits. Kept, so it is the same after a start without the bridge.
     async details(){
       if(!linked(dir))return {};
-      try{return JSON.parse(readFileSync(detailsFile(dir),'utf8'))}catch{}
+      let kept={};
+      try{kept=JSON.parse(readFileSync(detailsFile(dir),'utf8'))}catch{}
+      // Before 1.4.0 the limits were not kept.
+      if(kept.max!==undefined)return kept;
       try{
-        const {details}=await attempt(async()=>choose(found,room));
-        if(!Object.values(details).every(Boolean))return {};
+        const {details:about,min,max}=await attempt(async()=>choose(found,room)),details={...about,min,max};
+        if(!Object.values(about).every(Boolean))return {...kept,min,max};
         writeFileSync(detailsFile(dir),JSON.stringify(details),{mode:0o600});
         return details;
-      }catch{return {}}
+      }catch{return kept}
     },
     // Calls back when something changed. It does not say what: read it.
     watch(callback){notify=callback},
