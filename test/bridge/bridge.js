@@ -7,7 +7,7 @@ import {copyFileSync,existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,statSy
 import {networkInterfaces,tmpdir} from 'node:os';
 import {join} from 'node:path';
 import hap from '@homebridge/hap-nodejs';
-import {discover,linked,openTado,pair,pairingFile,unpair} from './tado.js';
+import {discover,linked,openTado,pair,pairingFile,unpair} from '../../src/tado.js';
 assert.deepEqual(Object.keys(networkInterfaces()).filter(n=>n!=='lo'),['d0'],'only on the isolated test network');
 const {Accessory,Bridge,Characteristic:C,Service,HAPStorage,uuid}=hap;
 const base=mkdtempSync(join(tmpdir(),'tado-bridge-')),dir=join(base,'tado-v3'),code='246-81-357';
@@ -26,9 +26,18 @@ async function start(){
   bridge.addBridgedAccessory(accessory);
   await bridge.publish({username:'0E:11:22:33:44:55',pincode:code,port,category:2,advertiser:'ciao'});
 }
+// A bridge tells the network a moment later that it was linked or released, and an older answer can still be on its way.
+async function announced(free){
+  for(let i=0;i<25;i++){
+    await new Promise(r=>setTimeout(r,200));
+    const found=await discover();
+    if(found?.free===free)return found;
+  }
+  assert.fail(`the bridge does not say that it is ${free?'free':'linked'}`);
+}
 // Talks to the settings page's server the way the Homebridge UI does.
 function page(){
-  const child=fork('homebridge-ui/server.js',[],{cwd:import.meta.dirname,silent:true,env:{...process.env,HOMEBRIDGE_STORAGE_PATH:base}});
+  const child=fork('homebridge-ui/server.js',[],{cwd:join(import.meta.dirname,'../..'),silent:true,env:{...process.env,HOMEBRIDGE_STORAGE_PATH:base}});
   const it={child,output:'',next:0,ended:new Promise(r=>child.once('exit',r)),waiting:new Map()};
   child.stdout.on('data',d=>it.output+=d);child.stderr.on('data',d=>it.output+=d);
   const ready=new Promise(r=>child.on('message',m=>{
@@ -62,10 +71,10 @@ test('pair, read, control, reconnect and release',{timeout:90000},async t=>{
   assert.match((await ui.ask('/status',{room:'Attic'})).error,/One thermostat|expected one|Expected one/);
   // In use by something else, as with Apple Home now.
   const keep=join(base,'keep');copyFileSync(pairingFile(dir),keep);rmSync(pairingFile(dir));
-  assert.equal((await ui.ask('/find')).free,false);
+  await announced(false);assert.equal((await ui.ask('/find')).free,false);
   await assert.rejects(ui.ask('/link',{id,code}),/Remove it from Apple Home first/);
   copyFileSync(keep,pairingFile(dir));
-  await ui.ask('/unlink');assert.equal(linked(dir),false);
+  await ui.ask('/unlink');assert.equal(linked(dir),false);await announced(true);
   // The page is closed while the bridge is being linked. The keys must still be saved.
   void ui.ask('/link',{id,code});
   for(let i=0;i<4000&&!existsSync(pairingFile(dir));i++)await new Promise(r=>setTimeout(r,2));
@@ -111,20 +120,23 @@ test('pair, read, control, reconnect and release',{timeout:90000},async t=>{
   await ui.ask('/unlink');
   await assert.rejects(tado.read(),{code:'UNLINKED'});
   assert.deepEqual(await tado.details(),{});assert.equal(existsSync(join(dir,'thermostat.json')),false);
+  await announced(true);
   await ui.ask('/link',{id,code});
   assert.equal((await tado.read()).current,19.4);
   await tado.close();await ui.ask('/unlink');
-  assert.equal((await discover()).free,true,'can be added to Apple Home again');
+  // It can be added to Apple Home again.
+  await announced(true);
   // The keys cannot be saved after pairing: the bridge must not stay locked.
   mkdirSync(pairingFile(dir)+'.new');
   await assert.rejects(pair(dir,await discover(),code),{code:'EISDIR'});
-  assert.equal(linked(dir),false);assert.equal((await discover()).free,true,'released again');
+  assert.equal(linked(dir),false);await announced(true);
   // Keys the bridge does not accept stay, as long as it is in use. Once it says it is free, they are useless.
   await pair(dir,await discover(),code);
   const right=readFileSync(pairingFile(dir),'utf8'),other=JSON.parse(right);other.keys.iOSDevicePairingID=Buffer.from('someone else').toString('hex');
   writeFileSync(pairingFile(dir),JSON.stringify(other));
-  await assert.rejects(unpair(dir));assert.equal(linked(dir),true);
+  await announced(false);await assert.rejects(unpair(dir));assert.equal(linked(dir),true);
   writeFileSync(pairingFile(dir),right);await unpair(dir);assert.equal(existsSync(pairingFile(dir)+'.old'),false);
+  await announced(true);
   writeFileSync(pairingFile(dir),right);await unpair(dir);assert.equal(linked(dir),false);
   assert.equal(readFileSync(pairingFile(dir)+'.old','utf8'),right);assert.equal(statSync(pairingFile(dir)+'.old').mode&0o777,0o600);
 });

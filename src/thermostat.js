@@ -1,7 +1,7 @@
 // Describes the thermostat for Homebridge's own Matter support. No network or Tado code here.
 import {readFileSync} from 'node:fs';
 import {adaptiveServer} from './adaptive.js';
-const {version}=JSON.parse(readFileSync(new URL('package.json',import.meta.url),'utf8'));
+const {version}=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));
 // Handles 1 to 5 as on the Aqara W200, whose layout Apple Home is known to accept.
 // Matter needs a temperature for each. Apple Home replaces these with its own.
 const presets=[['Occupied',21],['Unoccupied',16],['GoingToSleep',21],['Sleep',18],['Vacation',13]];

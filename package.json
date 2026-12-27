@@ -3,10 +3,7 @@
   "version": "1.0.2",
   "displayName": "Homebridge Tado V3 Adaptive Temperature",
   "description": "Tado V3/V3+ thermostat in Apple Home over the local network, as a Matter thermostat with Adaptive Temperature",
-  "author": {
-    "name": "silvanbal6",
-    "url": "https://github.com/silvanbal6"
-  },
+  "author": "silvanbal6",
   "homepage": "https://github.com/silvanbal6/homebridge-tado-v3-adaptive-temperature#readme",
   "repository": {
     "type": "git",
@@ -17,34 +14,33 @@
   },
   "private": true,
   "type": "module",
-  "main": "index.js",
+  "main": "src/index.js",
   "keywords": [
-    "homebridge-plugin"
+    "homebridge-plugin",
+    "tado",
+    "thermostat",
+    "matter"
   ],
   "engines": {
-    "node": ">=22.14",
+    "node": "^22.20.0 || ^24 || ^26",
     "homebridge": "^2.6.0"
   },
   "scripts": {
-    "test": "node --test room.test.js link.test.js",
-    "test:bridge": "unshare -rn sh -c 'ip link set lo up; ip link add d0 type dummy; ip link set d0 multicast on up; ip addr add 10.9.9.1/24 dev d0; ip route add default dev d0; sleep 1; node --test bridge.test.js'"
+    "test": "node --test test/*.js",
+    "test:bridge": "unshare -rn sh -c 'ip link set lo up; ip link add d0 type dummy; ip link set d0 multicast on up; ip addr add 10.9.9.1/24 dev d0; ip route add default dev d0; sleep 1; node --test test/bridge/bridge.js'"
   },
   "files": [
-    "index.js",
-    "thermostat.js",
-    "adaptive.js",
-    "link.js",
-    "tado.js",
+    "config.schema.json",
+    "package.json",
+    "README.md",
     "homebridge-ui",
-    "config.schema.json"
+    "src"
   ],
-  "devDependencies": {
-    "@homebridge/hap-nodejs": "^2.4.0",
-    "@matter/main": "0.18.2",
-    "@matter/nodejs": "0.18.2"
-  },
   "dependencies": {
-    "hap-controller": "0.10.2",
-    "@homebridge/plugin-ui-utils": "2.3.1"
+    "@homebridge/plugin-ui-utils": "2.3.1",
+    "hap-controller": "0.10.2"
+  },
+  "devDependencies": {
+    "homebridge": "2.6.0"
   }
 }
