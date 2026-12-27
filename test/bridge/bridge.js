@@ -100,7 +100,8 @@ test('pair, read, control, reconnect and release',{timeout:90000},async t=>{
   tado.watch(()=>{reports++});await tado.read();await new Promise(r=>setTimeout(r,300));reports=0;
   elsewhere(C.TargetTemperature,'target',19);await reported();
   assert.equal((await tado.read()).target,19);
-  elsewhere(C.CurrentHeatingCoolingState,'heating',0);await reported();
+  // It is on again, and the room is warm enough.
+  state.mode=1;elsewhere(C.CurrentHeatingCoolingState,'heating',0);await reported();
   assert.deepEqual([(await tado.read()).heating,(await tado.read()).heat],[false,true],'on, but not heating now');
   // Refused by the bridge: reading goes on over the same connection.
   room.getCharacteristic(C.TargetTemperature).onSet(()=>{throw new hap.HapStatusError(-70402)});
