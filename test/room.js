@@ -102,7 +102,7 @@ test('stays available without a linked bridge',async()=>{
 test('shows no made-up values and reads first',async()=>{
   const calls=[];
   const old=TadoV3Platform.openTado;
-  TadoV3Platform.openTado=()=>({details:async()=>({serialNumber:'RU1',model:'ST01'}),limit:v=>v,close:async()=>{},write:async()=>calls.push('write'),read:async()=>{calls.push('read');return {current:19.4,target:20,heat:true,auto:false,humidity:48}}});
+  TadoV3Platform.openTado=()=>({details:async()=>({serialNumber:'RU1',model:'ST01'}),limit:v=>v,close:async()=>{},write:async()=>calls.push('write'),read:async()=>{calls.push('read');return {current:19.4,target:20,heat:true,auto:false,heating:true,humidity:48}}});
   try{
     const run=setup({}),updates=[];
     run.api.matter.updateAccessoryState=async(id,cluster,values,part)=>updates.push([cluster,values,part]);
@@ -111,7 +111,7 @@ test('shows no made-up values and reads first',async()=>{
     const {clusters:{thermostat,relativeHumidityMeasurement},parts}=run.published[0][1][0];
     assert.deepEqual([thermostat.localTemperature,relativeHumidityMeasurement.measuredValue],[null,null]);
     assert.equal(parts,undefined);
-    assert.deepEqual(updates,[['thermostat',{localTemperature:1940,occupiedHeatingSetpoint:2000,systemMode:4},undefined],['relativeHumidityMeasurement',{measuredValue:4800},undefined]]);
+    assert.deepEqual(updates,[['thermostat',{localTemperature:1940,thermostatRunningState:{heat:true},occupiedHeatingSetpoint:2000,systemMode:4},undefined],['relativeHumidityMeasurement',{measuredValue:4800},undefined]]);
     assert.deepEqual(calls,['read']);
     const {serialNumber,model,manufacturer}=run.published[0][1][0];
     assert.deepEqual([serialNumber,model,manufacturer],['RU1','ST01','tado']);

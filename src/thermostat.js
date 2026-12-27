@@ -22,7 +22,7 @@ export function thermostat(api,log,config,matter,changed,details){
     deviceType:deviceTypes.Thermostat.with(adaptiveServer(deviceRequirements.Thermostat.ThermostatServer,matter,log,changed),
       deviceTypes.HumiditySensor.behaviors.relativeHumidityMeasurement),
     clusters:{thermostat:{
-      localTemperature:null,occupiedHeatingSetpoint:2000,systemMode:T.SystemMode.Heat,
+      localTemperature:null,occupiedHeatingSetpoint:2000,systemMode:T.SystemMode.Heat,thermostatRunningState:{heat:false},
       controlSequenceOfOperation:T.ControlSequenceOfOperation.HeatingOnly,
       absMinHeatSetpointLimit:500,absMaxHeatSetpointLimit:3000,minHeatSetpointLimit:500,maxHeatSetpointLimit:3000,
       numberOfPresets:10,activePresetHandle:null,presets:list,
