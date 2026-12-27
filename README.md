@@ -2,6 +2,8 @@
 
 Puts a wired Tado V3/V3+ thermostat in Apple Home as a Matter thermostat with humidity and Adaptive Temperature. It talks to the Tado Internet Bridge over your own network with HomeKit's own protocol. No Tado account or cloud is involved on this plugin's side.
 
+Made by [silvanbal6](https://github.com/silvanbal6) · [GitHub](https://github.com/silvanbal6/homebridge-tado-v3-adaptive-temperature)
+
 **Verified on 27 December 2026** with a real Tado Internet Bridge: linking from the settings page, reading temperature and humidity, and turning the heating off and on from Apple Home. A change in the Tado app reaches Apple Home as a manual change within a second or so. Not seen yet: an automatic preset change reaching the real Tado.
 
 ## Linking the Tado bridge
