@@ -1,8 +1,6 @@
 # Changelog
 
-## 1.1.0-beta.1
-
-Not tried in a real Homebridge yet.
+## 1.1.0
 
 - **New name.** The plugin is now called `homebridge-tado-v3-adaptive-temperature`, and its platform `TadoV3AdaptiveTemperature`.
 - **Adaptive Temperature is a setting now, and off by default.** It makes the plugin use the model number of an Aqara thermostat, so that is your choice.
