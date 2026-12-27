@@ -19,10 +19,8 @@ export function thermostat(api,log,config,matter,changed,{min=5,max=25,...detail
   return {
     UUID:id,displayName:config.name||'Tado',manufacturer:'tado',model:'Smart Thermostat',firmwareRevision:version,
     serialNumber:'TADO-'+id.replaceAll('-','').slice(0,12),...details,
-    // Without handlers Homebridge leaves these classes in place. With the humidity cluster on the thermostat itself, as on
-    // the Aqara W200, Apple Home shows humidity inside the thermostat. A sensor next to it would get its own tile.
-    deviceType:deviceTypes.Thermostat.with(adaptiveServer(deviceRequirements.Thermostat.ThermostatServer,matter,log,changed),
-      deviceTypes.HumiditySensor.behaviors.relativeHumidityMeasurement),
+    // Without handlers Homebridge leaves this class in place.
+    deviceType:deviceTypes.Thermostat.with(adaptiveServer(deviceRequirements.Thermostat.ThermostatServer,matter,log,changed)),
     clusters:{thermostat:{
       localTemperature:null,occupiedHeatingSetpoint:within(20),systemMode:T.SystemMode.Heat,thermostatRunningState:{heat:false},
       controlSequenceOfOperation:T.ControlSequenceOfOperation.HeatingOnly,
@@ -30,6 +28,15 @@ export function thermostat(api,log,config,matter,changed,{min=5,max=25,...detail
       numberOfPresets:10,activePresetHandle:null,presets:list,
       presetTypes:[...['Occupied','Unoccupied','Sleep','Vacation','GoingToSleep'].map(scenario=>[scenario,1]),['UserDefined',5]]
         .map(([scenario,numberOfPresets])=>({presetScenario:T.PresetScenario[scenario],numberOfPresets,presetTypeFeatures:automatic}))
-    },relativeHumidityMeasurement:{measuredValue:null,minMeasuredValue:0,maxMeasuredValue:10000}}
+    }}
+  };
+}
+// In Matter a thermostat does not report humidity itself. This sensor sits next to it in the same device.
+export function humiditySensor(api,{displayName,manufacturer,model,serialNumber,firmwareRevision}){
+  const {deviceTypes,uuid}=api.matter;
+  return {
+    UUID:uuid.generate('homebridge-tado-v3-adaptive-temperature:humidity'),displayName:`${displayName} humidity`,
+    manufacturer,model,serialNumber,firmwareRevision,deviceType:deviceTypes.HumiditySensor,
+    clusters:{relativeHumidityMeasurement:{measuredValue:null,minMeasuredValue:0,maxMeasuredValue:10000}}
   };
 }

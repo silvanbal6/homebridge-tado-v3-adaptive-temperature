@@ -1,6 +1,6 @@
 import {join} from 'node:path';
-import {thermostat} from './thermostat.js';
-import {hostMatter,useIdentity} from './adaptive.js';
+import {humiditySensor,thermostat} from './thermostat.js';
+import {hostMatter,placeBeside,useIdentity} from './adaptive.js';
 import {link} from './link.js';
 import {openTado,tadoDir} from './tado.js';
 const plugin='homebridge-tado-v3-adaptive-temperature',platform='TadoV3AdaptiveTemperature';
@@ -22,6 +22,7 @@ async function publishStandalone(api,accessory){
 export class TadoV3Platform {
   // Replaced in tests, which run without Homebridge.
   static ServerLifecycle;
+  static MatterServer;
   static openTado=openTado;
   constructor(log,config,api){
     if(!config)return;
@@ -33,7 +34,7 @@ export class TadoV3Platform {
         return;
       }
       try{
-        let accessory;
+        let accessory,sensor,beside;
         const {SystemMode}=api.matter.types.Thermostat;
         const set=(cluster,values)=>api.matter.updateAccessoryState(accessory.UUID,cluster,values);
         const tado=TadoV3Platform.openTado(tadoDir(api.user.storagePath()),{room:config.room||undefined});
@@ -43,12 +44,14 @@ export class TadoV3Platform {
             if(target!==undefined)values.occupiedHeatingSetpoint=Math.round(target*100);
             if(heat!==undefined)values.systemMode=heat?SystemMode.Heat:SystemMode.Off;
             await set('thermostat',values);
-            await set('relativeHumidityMeasurement',{measuredValue:humidity===null?null:Math.round(humidity*100)});
+            await beside.server?.updateAccessoryState(sensor.UUID,'relativeHumidityMeasurement',{measuredValue:humidity===null?null:Math.round(humidity*100)});
           }});
         accessory=thermostat(api,log,config,await hostMatter(),sync.changed,await tado.details());
         // Using another brand's model number is up to the user. Without it Apple Home shows a normal thermostat.
         const adaptive=config.adaptiveTemperature===true;
         if(adaptive)await useIdentity(accessory.serialNumber,TadoV3Platform.ServerLifecycle);
+        sensor=humiditySensor(api,accessory);
+        beside=await placeBeside(accessory,sensor,log,TadoV3Platform.MatterServer);
         await publishStandalone(api,accessory);
         if(ended)return;
         log.info('The thermostat is online.');

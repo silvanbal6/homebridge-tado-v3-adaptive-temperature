@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.0
+
+- **Humidity is a separate sensor again.** Apple Home did not show it inside the thermostat, not even after adding the thermostat again. You do not need to pair again for this update.
+
 ## 1.4.0
 
 - Apple Home uses the temperature range of your Tado, usually 5 to 25 °C, instead of 5 to 30 °C. Adaptive Temperature settings outside that range move to the nearest limit.

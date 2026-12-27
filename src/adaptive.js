@@ -29,6 +29,19 @@ export async function useIdentity(serialNumber,ServerLifecycle){
     return start.call(this,deps);
   };
 }
+// Homebridge puts one accessory on a standalone server. Add a second one next to it, before the server goes online.
+// Without it the thermostat still works, so a failure is only a warning.
+export async function placeBeside(accessory,extra,log,MatterServer){
+  MatterServer??=(await load(join(dirname(fromHost().resolve('homebridge')),'matter/server.js'))).MatterServer;
+  const register=MatterServer?.prototype?.registerAccessory,beside={};
+  if(typeof register!=='function'){log.warn('This Homebridge version cannot show the humidity. Tested with 2.6.0.');return beside}
+  MatterServer.prototype.registerAccessory=async function(plugin,platform,item){
+    await register.call(this,plugin,platform,item);
+    if(item!==accessory)return;
+    try{await register.call(this,plugin,platform,extra);beside.server=this}catch(e){log.warn('Cannot show the humidity:',e.message)}
+  };
+  return beside;
+}
 const id=n=>0x13490000+n;
 export function adaptiveServer(Base,{AttributeModel,CommandModel,FieldModel,ClusterType,TlvAny},log,changed){
   const schema=Base.schema.clone();

@@ -19,13 +19,13 @@ const encode=o=>TlvAny.decode(TlvObject(Object.fromEntries(Object.entries(o).map
   .encode(Object.fromEntries(Object.entries(o).map(([n,v])=>[`f${n}`,v]))));
 const running=[];
 afterEach(()=>{for(const api of running.splice(0))api.emit('shutdown')});
-function setup(config,{matter=true,internal=true,starts=true}={}){
+function setup(config,{matter=true,internal=true,starts=true,sensor=true}={}){
   const lines={info:[],warn:[],error:[]},published=[];
   const log=Object.fromEntries(Object.keys(lines).map(k=>[k,(...a)=>lines[k].push(a.join(' '))]));
   const api=Object.assign(new EventEmitter(),{user:{storagePath:()=>'/hb'}});
   if(matter)api.matter={
     deviceTypes:{Thermostat:devices.ThermostatDevice,HumiditySensor:HumiditySensorDevice},deviceRequirements:{Thermostat:devices.ThermostatRequirements},
-    types:{Thermostat},uuid:{generate:()=>'11111111-2222-4333-8444-555555555555'}
+    types:{Thermostat},uuid:{generate:text=>/humidity$/.test(text)?'22222222-2222-4333-8444-555555555555':'11111111-2222-4333-8444-555555555555'}
   };
   // The internal Homebridge 2.6 publishing step.
   if(internal){
@@ -34,9 +34,15 @@ function setup(config,{matter=true,internal=true,starts=true}={}){
     api._addPendingExternalRegistration=(id,done)=>pending.set(id,done);
     api.on('publishExternalMatterAccessories',(list,id)=>{
       published.push([list[0]._associatedPlugin,list]);
-      pending.get(id)();
+      new TadoV3Platform.MatterServer().registerAccessory(list[0]._associatedPlugin,list[0]._associatedPlatform,list[0]).then(pending.get(id));
     });
   }
+  // The server that gets the accessories, in this order.
+  const placed=[],humidity=[];
+  TadoV3Platform.MatterServer=class{
+    async registerAccessory(plugin,platform,accessory){if(!sensor&&placed.length)throw Error('refused');placed.push(accessory)}
+    async updateAccessoryState(...change){humidity.push(change)}
+  };
   TadoV3Platform.ServerLifecycle=class{start(deps){return deps.commissioningManager}};
   let Platform;
   api.registerPlatform=(plugin,name,type)=>{assert.deepEqual([plugin,name],['homebridge-tado-v3-adaptive-temperature','TadoV3AdaptiveTemperature']);Platform=type};
@@ -44,7 +50,7 @@ function setup(config,{matter=true,internal=true,starts=true}={}){
   new Platform(log,config,api);
   if(api.matter)api.matter.updateAccessoryState??=async()=>{};
   running.push(api);
-  return {api,lines,published,launch:async()=>{api.emit('didFinishLaunching');for(let i=0;i<200&&!lines.info.length&&!lines.error.length&&!lines.warn.length&&config;i++)await new Promise(r=>setTimeout(r,20))}};
+  return {api,lines,published,placed,humidity,launch:async()=>{api.emit('didFinishLaunching');for(let i=0;i<200&&!lines.info.length&&!lines.error.length&&!lines.warn.length&&config;i++)await new Promise(r=>setTimeout(r,20))}};
 }
 test('does nothing without a configuration',async()=>{
   const run=setup();
@@ -107,16 +113,27 @@ test('shows no made-up values and reads first',async()=>{
     const run=setup({}),updates=[];
     run.api.matter.updateAccessoryState=async(id,cluster,values,part)=>updates.push([cluster,values,part]);
     await run.launch();
-    for(let i=0;i<50&&updates.length<2;i++)await new Promise(r=>setTimeout(r,20));
-    const {clusters:{thermostat,relativeHumidityMeasurement},parts}=run.published[0][1][0];
+    for(let i=0;i<50&&!run.humidity.length;i++)await new Promise(r=>setTimeout(r,20));
+    const [{clusters:{thermostat,relativeHumidityMeasurement:inside},parts},sensor]=run.placed,{relativeHumidityMeasurement}=sensor.clusters;
+    assert.equal(run.placed.length,2);assert.equal(inside,undefined);assert.notEqual(sensor.UUID,run.placed[0].UUID);
     assert.deepEqual([thermostat.localTemperature,relativeHumidityMeasurement.measuredValue],[null,null]);
     assert.equal(parts,undefined);
-    assert.deepEqual(updates,[['thermostat',{localTemperature:1940,thermostatRunningState:{heat:true},occupiedHeatingSetpoint:2000,systemMode:4},undefined],['relativeHumidityMeasurement',{measuredValue:4800},undefined]]);
+    assert.deepEqual(updates,[['thermostat',{localTemperature:1940,thermostatRunningState:{heat:true},occupiedHeatingSetpoint:2000,systemMode:4},undefined]]);
+    assert.deepEqual(run.humidity,[[sensor.UUID,'relativeHumidityMeasurement',{measuredValue:4800}]]);
     assert.deepEqual(calls,['read']);
     const {serialNumber,model,manufacturer}=run.published[0][1][0];
     assert.deepEqual([serialNumber,model,manufacturer],['RU1','ST01','tado']);
     run.api.emit('shutdown');
   }finally{TadoV3Platform.openTado=old}
+});
+test('the thermostat works without the humidity sensor',async()=>{
+  const run=setup({},{sensor:false});
+  await run.launch();
+  for(let i=0;i<50&&!run.lines.info.length;i++)await new Promise(r=>setTimeout(r,20));
+  assert.match(run.lines.warn[0],/Cannot show the humidity: refused/);
+  assert.match(run.lines.info[0],/thermostat is online/);
+  assert.deepEqual(run.lines.error,[]);
+  run.api.emit('shutdown');
 });
 test('publishes one external thermostat that follows and holds presets',async()=>{
   const run=setup({});
@@ -133,7 +150,9 @@ test('publishes one external thermostat that follows and holds presets',async()=
   try{
     const room=new Endpoint(accessory.deviceType,{id:'room',...accessory.clusters});
     await node.add(room);
-    assert.equal(room.state.relativeHumidityMeasurement.measuredValue,null);
+    const beside=new Endpoint(run.placed[1].deviceType,{id:'humidity',...run.placed[1].clusters});
+    await node.add(beside);
+    assert.equal(beside.state.relativeHumidityMeasurement.measuredValue,null);
     const s=()=>room.state.thermostat,lock=async({thermostat,context:{transaction}})=>{await transaction.addResources(thermostat);await transaction.begin();return thermostat};
     // A change can lead to further ones. Give each its turn, also on a busy computer.
     const settle=async()=>{for(let i=0;i<4;i++){await new Promise(r=>setTimeout(r,25));await room.act(async agent=>{await lock(agent)})}};
