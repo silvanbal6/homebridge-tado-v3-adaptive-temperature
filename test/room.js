@@ -39,7 +39,7 @@ function setup(config,{matter=true,internal=true,starts=true}={}){
   }
   TadoV3Platform.ServerLifecycle=class{start(deps){return deps.commissioningManager}};
   let Platform;
-  api.registerPlatform=(plugin,name,type)=>{assert.deepEqual([plugin,name],['homebridge-tado-v3-adaptive-temperature','TadoV3Matter']);Platform=type};
+  api.registerPlatform=(plugin,name,type)=>{assert.deepEqual([plugin,name],['homebridge-tado-v3-adaptive-temperature','TadoV3AdaptiveTemperature']);Platform=type};
   register(api);
   new Platform(log,config,api);
   if(api.matter)api.matter.updateAccessoryState??=async()=>{};

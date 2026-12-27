@@ -1,5 +1,5 @@
 {
-  "pluginAlias": "TadoV3Matter",
+  "pluginAlias": "TadoV3AdaptiveTemperature",
   "pluginType": "platform",
   "singular": true,
   "customUi": true,

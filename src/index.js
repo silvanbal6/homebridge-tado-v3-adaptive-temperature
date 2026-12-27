@@ -3,7 +3,7 @@ import {thermostat} from './thermostat.js';
 import {hostMatter,useIdentity} from './adaptive.js';
 import {link} from './link.js';
 import {openTado,tadoDir} from './tado.js';
-const plugin='homebridge-tado-v3-adaptive-temperature',platform='TadoV3Matter';
+const plugin='homebridge-tado-v3-adaptive-temperature',platform='TadoV3AdaptiveTemperature';
 // Homebridge 2.6 only gives robot vacuums their own Matter server through its public API. Other devices end up
 // behind a bridge, where Apple Home offers no Adaptive Temperature. So this calls the internal step that Homebridge uses for vacuums.
 // It is not a documented API and may change in a Homebridge update.

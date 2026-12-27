@@ -1,7 +1,7 @@
 # Homebridge Tado V3 Adaptive Temperature
 
 [![Latest](https://img.shields.io/static/v1?label=latest&message=1.0.2&color=blue)](https://github.com/silvanbal6/homebridge-tado-v3-adaptive-temperature/releases)
-[![Dev](https://img.shields.io/static/v1?label=dev&message=2.0.0-beta.1&color=orange)](https://github.com/silvanbal6/homebridge-tado-v3-adaptive-temperature/releases)
+[![Dev](https://img.shields.io/static/v1?label=dev&message=1.1.0-beta.1&color=orange)](https://github.com/silvanbal6/homebridge-tado-v3-adaptive-temperature/releases)
 [![Homebridge](https://img.shields.io/static/v1?label=homebridge&message=2.6%2B&color=purple&logo=homebridge&logoColor=white)](https://homebridge.io)
 [![Node.js](https://img.shields.io/static/v1?label=node&message=22%20%7C%2024%20%7C%2026&color=brightgreen&logo=nodedotjs&logoColor=white)](https://nodejs.org)
 
@@ -40,8 +40,6 @@ In dark mode on a phone:
 
 ## Installation
 
-If you have version 1, follow [Updating from version 1](#updating-from-version-1) instead.
-
 You need:
 
 - **Homebridge 2.6** or a newer 2.x version
@@ -56,35 +54,19 @@ You need:
 
    ```sh
    cd /var/lib/homebridge
-   npm install /path/to/homebridge-tado-v3-adaptive-temperature-2.0.0-beta.1.tgz
+   npm install /path/to/homebridge-tado-v3-adaptive-temperature-1.1.0-beta.1.tgz
    ```
 
    If you installed Homebridge yourself with `npm install -g`:
 
    ```sh
-   sudo npm install -g /path/to/homebridge-tado-v3-adaptive-temperature-2.0.0-beta.1.tgz
+   sudo npm install -g /path/to/homebridge-tado-v3-adaptive-temperature-1.1.0-beta.1.tgz
    ```
 
 4. Add the [configuration](#configuration) below.
 5. Restart Homebridge itself, not just the child bridge. Do this after every update too.
 
 New versions are not offered in the Homebridge UI. Install them from the releases page.
-
-### Updating from version 1
-
-The plugin had another name, `homebridge-tado-v3-matter`. Homebridge must not have both installed.
-
-1. Back up Homebridge.
-2. To keep Adaptive Temperature, add `"adaptiveTemperature": true` to the `TadoV3Matter` block in the Homebridge config. It is off by default now.
-3. In the folder from step 3 above, remove the old plugin and install the new one. Do not choose **Unlink**, and do not remove the plugin in the Homebridge UI, because that can also remove its settings.
-
-   ```sh
-   npm uninstall homebridge-tado-v3-matter
-   npm install /path/to/homebridge-tado-v3-adaptive-temperature-2.0.0-beta.1.tgz
-   ```
-
-   If you installed Homebridge yourself, use `sudo npm uninstall -g` and `sudo npm install -g` instead.
-4. Restart Homebridge itself. The link with the Tado bridge and the thermostat in Apple Home are kept.
 
 ## Setup
 
@@ -105,7 +87,7 @@ Run the plugin in its own child bridge, with HomeKit off and Matter on for stand
 
 ```json
 {
-  "platform": "TadoV3Matter",
+  "platform": "TadoV3AdaptiveTemperature",
   "name": "Tado",
   "_bridge": {
     "username": "0E:XX:XX:XX:XX:XX",

@@ -16,7 +16,7 @@ A Homebridge plugin for a wired Tado V3/V3+ thermostat, in plain JavaScript with
 
 ## Do not change
 
-- The package name, the platform `TadoV3Matter` and the text the accessory ID is made from in `src/thermostat.js`. Apple Home would lose the thermostat and its presets.
+- The package name, the platform `TadoV3AdaptiveTemperature` and the text the accessory ID is made from in `src/thermostat.js`. Apple Home would lose the thermostat and its presets.
 - `adaptiveTemperature` is off by default. The plugin uses the Aqara model number only when the user turns it on.
 - The model numbers and preset handles in `src/adaptive.js` and `src/thermostat.js`. Apple Home needs them for Adaptive Temperature.
 - The names `tado-v3` and `bridge.json` in the storage folder. They hold the only keys to the Tado bridge.

@@ -76,7 +76,7 @@
       style.setProperty('--link',document.body.classList.contains('dark-mode')?`color-mix(in srgb,${colour} 45%,#fff)`:colour);
     }
     blocks=await hb.getPluginConfig();
-    if(!blocks.length){blocks.push({platform:'TadoV3Matter',name:'Tado'});await hb.updatePluginConfig(blocks)}
+    if(!blocks.length){blocks.push({platform:'TadoV3AdaptiveTemperature',name:'Tado'});await hb.updatePluginConfig(blocks)}
     [config]=blocks;
     $('adaptive').checked=config.adaptiveTemperature===true;
     await refresh();
