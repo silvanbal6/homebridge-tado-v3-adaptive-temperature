@@ -1,6 +1,6 @@
 // Runs only while the settings page is open. It links the Tado bridge and reads it; it never changes the heating.
 import {HomebridgePluginUiServer,RequestError} from '@homebridge/plugin-ui-utils';
-import {discover,linked,openTado,pair,tadoDir,unpair} from '../tado.js';
+import {discover,linked,openTado,pair,tadoDir,unpair} from '../src/tado.js';
 const explain=e=>/^M4/.test(e.message)?'The Tado bridge did not accept this code. Check the 8 digits and try again.'
   :/^M\d/.test(e.message)?'The Tado bridge refused to link. Unplug it for ten seconds, wait a minute and try again.'
   :e.message[0].toUpperCase()+e.message.slice(1).replace(/([^.])$/,'$1.');

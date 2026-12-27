@@ -1,0 +1,18 @@
+.tado{--accent:#673ab7;--link:#673ab7;--text:#212529;--soft:#6c757d;--line:#dee2e6;--field:#f4f4f7;--bad:#c5361b;
+  color:var(--text);font-size:16px;line-height:1.5;padding:2px;text-align:center}
+.dark-mode .tado{--text:#f1f1f1;--soft:#a8a8ad;--line:#48484c;--field:#38383b;--bad:#ff8a73}
+.tado *{box-sizing:border-box}
+.tado [hidden]{display:none!important}
+.tado .box{border:1px solid var(--line);border-radius:14px;padding:32px 20px}
+.tado h2{font-size:21px;font-weight:600;margin:0 0 6px;color:inherit}
+.tado p{margin:0 auto;max-width:440px}.tado .soft{color:var(--soft)}
+.tado .big{font-size:46px;font-weight:600;line-height:1.15;margin:14px auto 4px;font-variant-numeric:tabular-nums}
+.tado .b{border:0;border-radius:10px;padding:12px 24px;font:inherit;font-weight:600;cursor:pointer;background:var(--accent);color:#fff}
+.tado .b:disabled{opacity:.5;cursor:default}
+.tado .b.text{background:none;color:var(--link);padding:8px 14px}.tado .b.red{color:var(--bad)}
+.tado :focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.tado form{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:20px 0 0}
+.tado input,.tado select{border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;color:var(--text);background:var(--field);height:auto;margin:0;text-align:center}
+.tado #code{font-size:22px;letter-spacing:.08em;width:200px;font-variant-numeric:tabular-nums}
+.tado ol{display:inline-block;text-align:left;margin:16px 0 0;padding-left:22px;max-width:440px}.tado li{margin-bottom:6px}
+.tado .gap{margin-top:20px}.tado .error{color:var(--bad);margin-top:16px}

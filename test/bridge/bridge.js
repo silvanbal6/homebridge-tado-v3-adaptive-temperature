@@ -7,7 +7,7 @@ import {copyFileSync,existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,statSy
 import {networkInterfaces,tmpdir} from 'node:os';
 import {join} from 'node:path';
 import hap from '@homebridge/hap-nodejs';
-import {discover,linked,openTado,pair,pairingFile,unpair} from './tado.js';
+import {discover,linked,openTado,pair,pairingFile,unpair} from '../../src/tado.js';
 assert.deepEqual(Object.keys(networkInterfaces()).filter(n=>n!=='lo'),['d0'],'only on the isolated test network');
 const {Accessory,Bridge,Characteristic:C,Service,HAPStorage,uuid}=hap;
 const base=mkdtempSync(join(tmpdir(),'tado-bridge-')),dir=join(base,'tado-v3'),code='246-81-357';
@@ -28,7 +28,7 @@ async function start(){
 }
 // Talks to the settings page's server the way the Homebridge UI does.
 function page(){
-  const child=fork('homebridge-ui/server.js',[],{cwd:import.meta.dirname,silent:true,env:{...process.env,HOMEBRIDGE_STORAGE_PATH:base}});
+  const child=fork('homebridge-ui/server.js',[],{cwd:join(import.meta.dirname,'../..'),silent:true,env:{...process.env,HOMEBRIDGE_STORAGE_PATH:base}});
   const it={child,output:'',next:0,ended:new Promise(r=>child.once('exit',r)),waiting:new Map()};
   child.stdout.on('data',d=>it.output+=d);child.stderr.on('data',d=>it.output+=d);
   const ready=new Promise(r=>child.on('message',m=>{

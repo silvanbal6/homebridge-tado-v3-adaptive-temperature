@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {link} from './link.js';
-import {thermostats} from './tado.js';
+import {link} from '../src/link.js';
+import {thermostats} from '../src/tado.js';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function setup(options={}){
   const now={current:19.4,target:20,heat:true,auto:false,humidity:48},writes=[],shows=[],lines=[];
