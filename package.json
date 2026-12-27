@@ -2,7 +2,7 @@
   "name": "homebridge-tado-v3-matter",
   "version": "1.0.2",
   "displayName": "Homebridge Tado V3 Adaptive Temperature",
-  "description": "Tado V3/V3+ thermostat in Apple Home over the local network, as a Matter thermostat with Adaptive Temperature",
+  "description": "Control a wired Tado V3/V3+ thermostat from Apple Home over your own network, with Adaptive Temperature",
   "author": "silvanbal6",
   "homepage": "https://github.com/silvanbal6/homebridge-tado-v3-adaptive-temperature#readme",
   "repository": {
@@ -17,11 +17,12 @@
   "main": "src/index.js",
   "keywords": [
     "homebridge-plugin",
+    "supports-matter",
     "tado",
     "thermostat",
     "matter"
   ],
-  "license": "MIT",
+  "license": "MIT AND Apache-2.0",
   "engines": {
     "node": "^22.20.0 || ^24 || ^26",
     "homebridge": "^2.6.0"
@@ -33,6 +34,7 @@
   "files": [
     "config.schema.json",
     "LICENSE",
+    "NOTICE",
     "package.json",
     "README.md",
     "homebridge-ui",
