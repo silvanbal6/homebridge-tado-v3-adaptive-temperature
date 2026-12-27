@@ -11,7 +11,7 @@ test('the version is the same everywhere and has a list of changes',()=>{
   const lock=JSON.parse(read('package-lock.json')),readme=read('README.md');
   assert.deepEqual([lock.version,lock.packages[''].version],[version,version]);
   assert.ok(readme.includes(`label=${version.includes('-')?'dev':'latest'}&message=${version}&`));
-  assert.deepEqual([...new Set(readme.match(/(?<=tado-v3-matter-)[^/]+(?=\.tgz)/g))],[version]);
+  assert.deepEqual([...new Set(readme.match(/(?<=adaptive-temperature-)[^/]+(?=\.tgz)/g))],[version]);
   const {status,stdout}=notes(version);
   assert.equal(status,0);
   assert.ok(stdout.trim());

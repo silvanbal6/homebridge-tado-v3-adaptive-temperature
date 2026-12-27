@@ -23,7 +23,12 @@
     <p class="big" id="now"></p>
     <p class="soft" id="more"></p>
     <p class="gap" id="rooms" hidden><select id="room" aria-label="Room"></select></p>
-    <p class="gap soft">In the Tado app, turn off the schedule and Geofencing. Apple Home does that now.</p>
+    <p class="gap soft">In the Tado app, turn off the schedule and Geofencing. Otherwise both keep changing the heating.</p>
+    <div class="option">
+      <label><input type="checkbox" id="adaptive" aria-describedby="about"> Adaptive Temperature</label>
+      <p class="soft" id="about">Apple Home only offers this for thermostats it knows. If you turn it on, this one uses the model number of an Aqara Thermostat Hub W200. This plugin is not made or approved by Aqara.</p>
+      <p id="restart" role="status" hidden>Choose Save, then restart Homebridge.</p>
+    </div>
     <p class="gap"><button class="b text red" id="unlink">Unlink</button>
       <span id="sure" hidden>Unlink this bridge?<br><button class="b text red" id="yes">Unlink</button><button class="b text" id="no">Cancel</button></span></p>
   </div>

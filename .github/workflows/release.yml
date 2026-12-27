@@ -92,4 +92,4 @@ jobs:
           node .github/notes.mjs "$VERSION" > notes.md
           options=(--title "$VERSION" --notes-file notes.md --target "$GITHUB_SHA")
           if [[ $VERSION == *-* ]]; then options+=(--prerelease); fi
-          gh release create "v$VERSION" "homebridge-tado-v3-matter-$VERSION.tgz" "${options[@]}"
+          gh release create "v$VERSION" "homebridge-tado-v3-adaptive-temperature-$VERSION.tgz" "${options[@]}"

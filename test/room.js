@@ -39,7 +39,7 @@ function setup(config,{matter=true,internal=true,starts=true}={}){
   }
   TadoV3Platform.ServerLifecycle=class{start(deps){return deps.commissioningManager}};
   let Platform;
-  api.registerPlatform=(plugin,name,type)=>{assert.deepEqual([plugin,name],['homebridge-tado-v3-matter','TadoV3Matter']);Platform=type};
+  api.registerPlatform=(plugin,name,type)=>{assert.deepEqual([plugin,name],['homebridge-tado-v3-adaptive-temperature','TadoV3AdaptiveTemperature']);Platform=type};
   register(api);
   new Platform(log,config,api);
   if(api.matter)api.matter.updateAccessoryState??=async()=>{};
@@ -73,13 +73,23 @@ test('reports an unsupported Homebridge or a server that did not start',async()=
   }
 });
 test('uses the known model numbers for this accessory only',async()=>{
-  const run=setup({});
+  const run=setup({adaptiveTemperature:true});
   await run.launch();
   const {serialNumber}=run.published[0][1][0],server=new TadoV3Platform.ServerLifecycle();
   const start=config=>server.start({config,commissioningManager:{vendorId:0xfff1,productId:0x8001}});
   assert.deepEqual(start({externalAccessory:true,serialNumber}),identity);
   for(const other of [{externalAccessory:true,serialNumber:'other'},{serialNumber}])
     assert.deepEqual(start(other),{vendorId:0xfff1,productId:0x8001});
+});
+test('uses no model numbers of another brand unless that is turned on',async()=>{
+  for(const config of [{},{adaptiveTemperature:false},{adaptiveTemperature:'true'}]){
+    const run=setup(config);
+    await run.launch();
+    const {serialNumber}=run.published[0][1][0],commissioningManager={vendorId:0xfff1,productId:0x8001};
+    new TadoV3Platform.ServerLifecycle().start({config:{externalAccessory:true,serialNumber},commissioningManager});
+    assert.deepEqual(commissioningManager,{vendorId:0xfff1,productId:0x8001});
+    assert.ok(run.lines.info.some(l=>/Adaptive Temperature is off/.test(l)));
+  }
 });
 test('stays available without a linked bridge',async()=>{
   const run=setup({});
@@ -113,7 +123,7 @@ test('publishes one external thermostat that follows and holds presets',async()=
   assert.deepEqual(run.lines.error,[]);
   assert.equal(run.published.length,1);
   const [plugin,[accessory,...others]]=run.published[0];
-  assert.equal(plugin,'homebridge-tado-v3-matter');
+  assert.equal(plugin,'homebridge-tado-v3-adaptive-temperature');
   assert.equal(others.length,0);
   // Run the definition on a real Matter node, without network interfaces.
   const dir=mkdtempSync(join(tmpdir(),'tado-test-'));

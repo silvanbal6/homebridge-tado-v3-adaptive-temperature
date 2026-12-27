@@ -1,6 +1,6 @@
 # Homebridge Tado V3 Adaptive Temperature
 
-[![Latest](https://img.shields.io/static/v1?label=latest&message=1.0.2&color=blue)](https://github.com/silvanbal6/homebridge-tado-v3-adaptive-temperature/releases)
+[![Latest](https://img.shields.io/static/v1?label=latest&message=1.1.0&color=blue)](https://github.com/silvanbal6/homebridge-tado-v3-adaptive-temperature/releases)
 [![Homebridge](https://img.shields.io/static/v1?label=homebridge&message=2.6%2B&color=purple&logo=homebridge&logoColor=white)](https://homebridge.io)
 [![Node.js](https://img.shields.io/static/v1?label=node&message=22%20%7C%2024%20%7C%2026&color=brightgreen&logo=nodedotjs&logoColor=white)](https://nodejs.org)
 
@@ -13,14 +13,14 @@ See [what changed](https://github.com/silvanbal6/homebridge-tado-v3-adaptive-tem
 
 - **Thermostat:** current temperature, target temperature, and heating on or off
 - **Humidity:** as a separate sensor
-- **Adaptive Temperature:** Apple Home chooses between At Home, Away, Night and Extended Away. You set the temperature of each one there
+- **Adaptive Temperature (optional):** Apple Home chooses between At Home, Away, Night and Extended Away. You set the temperature of each one there
 
 ## Before you install
 
 - **You need a Tado V3 or V3+ Internet Bridge.** Tado X does not use one and is not supported.
 - **It is only tested with one wired Tado V3+ thermostat,** not with several or with radiator thermostats.
 - **The Tado bridge has to leave Apple Home.** It can be linked to one home system at a time, so its tiles and automations there are removed.
-- **It presents itself as an Aqara thermostat.** Apple Home offers Adaptive Temperature only for models it knows. See [Adaptive Temperature](#adaptive-temperature).
+- **Adaptive Temperature is off until you turn it on.** It makes the plugin present itself as an Aqara thermostat. See [Adaptive Temperature](#adaptive-temperature).
 - **An iOS or Homebridge update may break it,** because it relies on parts that Apple and Homebridge do not document.
 
 ## Screenshots
@@ -30,12 +30,12 @@ The settings page, while the bridge is still in Apple Home, when it asks for the
 <p>
   <img src="docs/remove-from-apple-home.png" width="32%" alt="The page asks to remove the bridge from Apple Home first">
   <img src="docs/enter-code.png" width="32%" alt="The page asks for the 8-digit HomeKit code">
-  <img src="docs/linked.png" width="32%" alt="The linked thermostat with its temperature and humidity">
+  <img src="docs/linked.png" width="32%" alt="The linked thermostat with its temperature, humidity and the Adaptive Temperature setting">
 </p>
 
 In dark mode on a phone:
 
-<img src="docs/phone-dark.png" width="32%" alt="The linked thermostat in dark mode, asking to confirm Unlink">
+<img src="docs/phone-dark.png" width="32%" alt="The linked thermostat in dark mode, with Adaptive Temperature on">
 
 ## Installation
 
@@ -53,13 +53,13 @@ You need:
 
    ```sh
    cd /var/lib/homebridge
-   npm install /path/to/homebridge-tado-v3-matter-1.0.2.tgz
+   npm install /path/to/homebridge-tado-v3-adaptive-temperature-1.1.0.tgz
    ```
 
    If you installed Homebridge yourself with `npm install -g`:
 
    ```sh
-   sudo npm install -g /path/to/homebridge-tado-v3-matter-1.0.2.tgz
+   sudo npm install -g /path/to/homebridge-tado-v3-adaptive-temperature-1.1.0.tgz
    ```
 
 4. Add the [configuration](#configuration) below.
@@ -73,11 +73,12 @@ New versions are not offered in the Homebridge UI. Install them from the release
 
 1. Remove the Tado bridge from Apple Home. This also removes its tiles and automations there. Do not reset the bridge.
 2. Open the plugin settings and enter the 8-digit HomeKit code of the bridge.
-3. In the Tado app, turn off the schedule and Geofencing. Otherwise both keep changing the heating.
+3. If you want Adaptive Temperature, turn it on here, before you add the thermostat to Apple Home. Choose **Save** and restart Homebridge.
+4. In the Tado app, turn off the schedule and Geofencing. Otherwise both keep changing the heating.
 
 ### 2. Add the thermostat to Apple Home
 
-Open the pairing code of the thermostat in the Homebridge UI and scan it in Apple Home with **Add Accessory**. Expect a warning about an uncertified accessory. Apple Home may call it an Aqara thermostat, see [Adaptive Temperature](#adaptive-temperature).
+Open the pairing code of the thermostat in the Homebridge UI and scan it in Apple Home with **Add Accessory**. Expect a warning about an uncertified accessory. With Adaptive Temperature on, Apple Home may call it an Aqara thermostat.
 
 ## Configuration
 
@@ -85,7 +86,7 @@ Run the plugin in its own child bridge, with HomeKit off and Matter on for stand
 
 ```json
 {
-  "platform": "TadoV3Matter",
+  "platform": "TadoV3AdaptiveTemperature",
   "name": "Tado",
   "_bridge": {
     "username": "0E:XX:XX:XX:XX:XX",
@@ -101,6 +102,7 @@ Replace each `XX` with two characters of your own, from 0 to 9 and A to F. Homeb
 | Setting | Default | Description |
 |---|---|---|
 | `name` | `Tado` | Name before Apple Home gives it one |
+| `adaptiveTemperature` | `false` | Turns on [Adaptive Temperature](#adaptive-temperature), with the model number of an Aqara thermostat |
 | `room` | none | Tado room, only if the bridge has more than one thermostat. The settings page asks for it |
 
 ### Firewall
@@ -121,9 +123,11 @@ Allow multicast DNS (UDP 5353) and the thermostat's own UDP port, from your own 
 
 ## Adaptive Temperature
 
-Apple does not document what a thermostat needs for this. According to [tests by gongloo](https://gist.github.com/gongloo/925d6e84673be49084eebf0decccd4a1), Apple Home only offers it for a standalone Matter thermostat with a model number it knows. So this plugin uses the Matter vendor and product number of the **Aqara Thermostat Hub W200**. It is not an Aqara product and is not certified for Matter.
+Apple does not document what a thermostat needs for this. According to [tests by gongloo](https://gist.github.com/gongloo/925d6e84673be49084eebf0decccd4a1), Apple Home only offers it for a standalone Matter thermostat with a model number it knows. If you turn this on, the plugin uses the Matter vendor and product number of the **Aqara Thermostat Hub W200**. It is not an Aqara product, and it is not certified for Matter. Turn it on only if you accept that.
 
-Homebridge has no official way to do this yet, so the plugin uses internal parts of it. It was tested with Homebridge 2.6.0. If an update changes those parts, the plugin logs an error and the thermostat does not start. The Tado itself keeps working.
+With the setting off, the plugin does not use Aqara's number and works as a normal thermostat. If a change of this setting does not show up in Apple Home, remove the thermostat there and add it again.
+
+Homebridge has no official way to publish a standalone thermostat yet, so the plugin uses internal parts of it. It was tested with Homebridge 2.6.0. If an update changes those parts, the plugin logs an error and the thermostat does not start. The Tado itself keeps working.
 
 ## Troubleshooting
 
@@ -152,6 +156,15 @@ Copyright (c) 2026 silvanbal6. Licensed under the [MIT License](LICENSE).
 
 Adaptive Temperature is based on work by gongloo for [Home Assistant Matter Hub](https://github.com/RiDDiX/home-assistant-matter-hub/pull/561), licensed under the Apache License 2.0. See [NOTICE](NOTICE).
 
-This is an unofficial plugin. It is not made or supported by tado, Apple, Aqara or Homebridge, and their names belong to them.
-
 This plugin was made with the help of AI tools.
+
+## Trademarks
+
+This is an independent plugin. It is not made, approved or supported by any company named here. Their names are only used to say what the plugin works with.
+
+- Apple and HomeKit are trademarks of Apple Inc., registered in the U.S. and other countries and regions.
+- IOS is a trademark or registered trademark of Cisco in the U.S. and other countries.
+- Tado is a trademark of tado GmbH.
+- Aqara is a trademark of its owner.
+- Matter is a trademark of the Connectivity Standards Alliance.
+- Other names belong to their owners.

@@ -11,7 +11,7 @@ export function thermostat(api,log,config,matter,changed,details){
   const list=presets.map(([scenario,degrees],i)=>({
     presetHandle:Uint8Array.of(i+1),presetScenario:T.PresetScenario[scenario],name:null,builtIn:true,heatingSetpoint:degrees*100
   }));
-  // Named after the simulator it once was. Do not change it, or Apple Home loses its pairing and presets.
+  // Made from the plugin's first name and the simulator it once was. Do not change it, or Apple Home loses its pairing and presets.
   const id=uuid.generate('homebridge-tado-v3-matter:simulator:adaptive');
   const automatic={automatic:true,supportsNames:true};
   return {
