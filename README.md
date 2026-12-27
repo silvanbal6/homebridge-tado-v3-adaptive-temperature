@@ -125,8 +125,6 @@ Homebridge also writes the code to its log. Do not share that part of the log.
 
 Apple Home chooses between four presets: At Home, Away, Night and Extended Away. You set their temperatures in Apple Home, and the plugin passes the active one on to the Tado. If you change the temperature by hand, it stays until the next event, or until you choose End Hold.
 
-This works in a real Apple Home, including the automatic changes to Away, Night and Extended Away.
-
 Apple does not document what a thermostat needs for this. The plugin follows tests by [gongloo](https://gist.github.com/gongloo/925d6e84673be49084eebf0decccd4a1) for [Home Assistant Matter Hub](https://github.com/RiDDiX/home-assistant-matter-hub/pull/561) (Apache-2.0):
 
 - The thermostat has its own Matter server, not behind a bridge.
