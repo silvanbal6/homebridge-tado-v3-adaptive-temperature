@@ -17,8 +17,10 @@ export function thermostat(api,log,config,matter,changed,details){
   return {
     UUID:id,displayName:config.name||'Tado',manufacturer:'tado',model:'Smart Thermostat',firmwareRevision:version,
     serialNumber:'TADO-'+id.replaceAll('-','').slice(0,12),...details,
-    // Without handlers Homebridge leaves this class in place.
-    deviceType:deviceTypes.Thermostat.with(adaptiveServer(deviceRequirements.Thermostat.ThermostatServer,matter,log,changed)),
+    // Without handlers Homebridge leaves these classes in place. With the humidity cluster on the thermostat itself, as on
+    // the Aqara W200, Apple Home shows humidity inside the thermostat. A sensor next to it would get its own tile.
+    deviceType:deviceTypes.Thermostat.with(adaptiveServer(deviceRequirements.Thermostat.ThermostatServer,matter,log,changed),
+      deviceTypes.HumiditySensor.behaviors.relativeHumidityMeasurement),
     clusters:{thermostat:{
       localTemperature:null,occupiedHeatingSetpoint:2000,systemMode:T.SystemMode.Heat,
       controlSequenceOfOperation:T.ControlSequenceOfOperation.HeatingOnly,
@@ -26,9 +28,6 @@ export function thermostat(api,log,config,matter,changed,details){
       numberOfPresets:10,activePresetHandle:null,presets:list,
       presetTypes:[...['Occupied','Unoccupied','Sleep','Vacation','GoingToSleep'].map(scenario=>[scenario,1]),['UserDefined',5]]
         .map(([scenario,numberOfPresets])=>({presetScenario:T.PresetScenario[scenario],numberOfPresets,presetTypeFeatures:automatic}))
-    }},
-    // In Matter a thermostat does not report humidity itself. That takes a sensor of its own next to it.
-    parts:[{id:'humidity',displayName:'Humidity',deviceType:deviceTypes.HumiditySensor,
-      clusters:{relativeHumidityMeasurement:{measuredValue:null,minMeasuredValue:0,maxMeasuredValue:10000}}}]
+    },relativeHumidityMeasurement:{measuredValue:null,minMeasuredValue:0,maxMeasuredValue:10000}}
   };
 }

@@ -35,7 +35,7 @@ export class TadoV3Platform {
       try{
         let accessory;
         const {SystemMode}=api.matter.types.Thermostat;
-        const set=(cluster,values,part)=>api.matter.updateAccessoryState(accessory.UUID,cluster,values,part);
+        const set=(cluster,values)=>api.matter.updateAccessoryState(accessory.UUID,cluster,values);
         const tado=TadoV3Platform.openTado(tadoDir(api.user.storagePath()),{room:config.room||undefined});
         sync=link({log,tado,
           async show({current,humidity,target,heat}){
@@ -43,7 +43,7 @@ export class TadoV3Platform {
             if(target!==undefined)values.occupiedHeatingSetpoint=Math.round(target*100);
             if(heat!==undefined)values.systemMode=heat?SystemMode.Heat:SystemMode.Off;
             await set('thermostat',values);
-            await set('relativeHumidityMeasurement',{measuredValue:humidity===null?null:Math.round(humidity*100)},'humidity');
+            await set('relativeHumidityMeasurement',{measuredValue:humidity===null?null:Math.round(humidity*100)});
           }});
         accessory=thermostat(api,log,config,await hostMatter(),sync.changed,await tado.details());
         // Using another brand's model number is up to the user. Without it Apple Home shows a normal thermostat.

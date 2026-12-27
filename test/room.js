@@ -108,9 +108,10 @@ test('shows no made-up values and reads first',async()=>{
     run.api.matter.updateAccessoryState=async(id,cluster,values,part)=>updates.push([cluster,values,part]);
     await run.launch();
     for(let i=0;i<50&&updates.length<2;i++)await new Promise(r=>setTimeout(r,20));
-    const {clusters:{thermostat},parts:[{clusters:{relativeHumidityMeasurement}}]}=run.published[0][1][0];
+    const {clusters:{thermostat,relativeHumidityMeasurement},parts}=run.published[0][1][0];
     assert.deepEqual([thermostat.localTemperature,relativeHumidityMeasurement.measuredValue],[null,null]);
-    assert.deepEqual(updates,[['thermostat',{localTemperature:1940,occupiedHeatingSetpoint:2000,systemMode:4},undefined],['relativeHumidityMeasurement',{measuredValue:4800},'humidity']]);
+    assert.equal(parts,undefined);
+    assert.deepEqual(updates,[['thermostat',{localTemperature:1940,occupiedHeatingSetpoint:2000,systemMode:4},undefined],['relativeHumidityMeasurement',{measuredValue:4800},undefined]]);
     assert.deepEqual(calls,['read']);
     const {serialNumber,model,manufacturer}=run.published[0][1][0];
     assert.deepEqual([serialNumber,model,manufacturer],['RU1','ST01','tado']);
@@ -130,10 +131,9 @@ test('publishes one external thermostat that follows and holds presets',async()=
   Environment.default.vars.set('storage.path',dir);
   const node=await ServerNode.create({id:'test',network:{port:55581}});
   try{
-    const room=new Endpoint(accessory.deviceType,{id:'room',...accessory.clusters,
-      parts:accessory.parts.map(p=>new Endpoint(p.deviceType,{id:p.id,...p.clusters}))});
+    const room=new Endpoint(accessory.deviceType,{id:'room',...accessory.clusters});
     await node.add(room);
-    assert.equal(room.parts.get('humidity').state.relativeHumidityMeasurement.measuredValue,null);
+    assert.equal(room.state.relativeHumidityMeasurement.measuredValue,null);
     const s=()=>room.state.thermostat,lock=async({thermostat,context:{transaction}})=>{await transaction.addResources(thermostat);await transaction.begin();return thermostat};
     // A change can lead to further ones. Give each its turn, also on a busy computer.
     const settle=async()=>{for(let i=0;i<4;i++){await new Promise(r=>setTimeout(r,25));await room.act(async agent=>{await lock(agent)})}};
