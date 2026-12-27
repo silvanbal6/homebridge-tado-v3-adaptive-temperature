@@ -57,6 +57,11 @@
     if(await act('/link',{id:bridge.id,code})){$('code').value='';say('Tado is linked');panel('linked');await refresh()}
     else{askCode();$('code').select()}
   });
+  $('adaptive').addEventListener('change',async()=>{
+    config.adaptiveTemperature=$('adaptive').checked;
+    await hb.updatePluginConfig(blocks);
+    $('restart').hidden=false;
+  });
   const ask=open=>{$('sure').hidden=!open;$('unlink').hidden=open;(open?$('no'):$('unlink')).focus()};
   $('unlink').addEventListener('click',()=>ask(true));$('no').addEventListener('click',()=>ask(false));
   $('yes').addEventListener('click',async()=>{if(await act('/unlink')){ask(false);panel();say('Unlinked');await refresh()}else later(10000)});
@@ -73,6 +78,7 @@
     blocks=await hb.getPluginConfig();
     if(!blocks.length){blocks.push({platform:'TadoV3Matter',name:'Tado'});await hb.updatePluginConfig(blocks)}
     [config]=blocks;
+    $('adaptive').checked=config.adaptiveTemperature===true;
     await refresh();
   });
 })();
