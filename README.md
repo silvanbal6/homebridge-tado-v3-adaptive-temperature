@@ -123,15 +123,17 @@ Homebridge also writes the code to its log. Do not share that part of the log.
 
 ## Adaptive Temperature
 
-**Verified on 27 December 2026** with an iPhone and home hub in a real Apple Home in the Netherlands: Apple Home offers Adaptive Temperature for this heating-only accessory, activates At Home by itself, holds a manual change until the next event and returns to the preset with End Hold. Apple Home also shows the humidity from the separate sensor added in 0.6.1, without pairing again. Not seen yet: an automatic change to Away, Night or Extended Away.
+Apple Home chooses between four presets: At Home, Away, Night and Extended Away. You set their temperatures in Apple Home, and the plugin passes the active one on to the Tado. If you change the temperature by hand, it stays until the next event, or until you choose End Hold.
 
-Apple does not document what a Matter thermostat needs for this. Tests by [gongloo](https://gist.github.com/gongloo/925d6e84673be49084eebf0decccd4a1) for [Home Assistant Matter Hub](https://github.com/RiDDiX/home-assistant-matter-hub/pull/561) (Apache-2.0) found that Apple Home wants all of these, which `src/adaptive.js` adds:
+This works in a real Apple Home, but only At Home has been seen switching on by itself so far.
 
-- a thermostat with its own Matter server, not behind a bridge
-- presets, the standard hold settings and Apple's private additions to the thermostat
-- the model numbers of a thermostat Apple knows
+Apple does not document what a thermostat needs for this. The plugin follows tests by [gongloo](https://gist.github.com/gongloo/925d6e84673be49084eebf0decccd4a1) for [Home Assistant Matter Hub](https://github.com/RiDDiX/home-assistant-matter-hub/pull/561) (Apache-2.0):
 
-For the last one, this accessory identifies itself to Apple Home as an **Aqara Thermostat Hub W200**. It is not one. Apple Home may suggest that name while pairing. This is a workaround for use in your own home: do not publish this plugin. An iOS or Homebridge update may break it.
+- The thermostat has its own Matter server, not behind a bridge.
+- It has presets, the standard hold settings and Apple's private additions.
+- It uses the model numbers of a thermostat Apple knows, the **Aqara Thermostat Hub W200**. It is not one, but Apple Home may suggest that name while pairing.
+
+This is a workaround for use in your own home: do not publish this plugin. An iOS or Homebridge update may break it.
 
 ## How it is published
 
