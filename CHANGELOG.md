@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.6.0
 
 - New design for the settings page, with the setup in steps and the current temperature, target and humidity at the top.
 
