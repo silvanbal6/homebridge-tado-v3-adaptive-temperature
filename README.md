@@ -26,6 +26,14 @@ See [what changed](https://github.com/silvanbal6/homebridge-tado-v3-adaptive-tem
 
 ## Screenshots
 
+In Apple Home, the thermostat, Adaptive Temperature and the humidity sensor:
+
+<p>
+  <img src="docs/home-thermostat.png" width="32%" alt="The Tado thermostat in Apple Home, set to 15 degrees until the next event">
+  <img src="docs/home-adaptive-temperature.png" width="32%" alt="Adaptive Temperature in Apple Home, with a temperature for At Home and Away">
+  <img src="docs/home-humidity.png" width="32%" alt="The thermostat and its humidity sensor in Apple Home">
+</p>
+
 The settings page, while the bridge is still in Apple Home, when it asks for the code, and once it is linked:
 
 <p>
