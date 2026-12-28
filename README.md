@@ -140,7 +140,7 @@ Homebridge has no official way to publish a standalone thermostat yet, so the pl
 
 ## Removal
 
-1. Choose **Unlink** in the plugin settings, so that Apple Home can add the Tado bridge again.
+1. Choose **Unlink bridge** in the plugin settings, so that Apple Home can add the Tado bridge again.
 2. Remove the thermostat from Apple Home while Homebridge is running.
 3. Uninstall the plugin and remove its Matter accessory in the Homebridge UI.
 

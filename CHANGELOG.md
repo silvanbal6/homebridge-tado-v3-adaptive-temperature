@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New design for the settings page, with the setup in steps and the current temperature, target and humidity at the top.
+
 ## 1.5.0
 
 - **Humidity is a separate sensor again.** Apple Home did not show it inside the thermostat, not even after adding the thermostat again. You do not need to pair again for this update.

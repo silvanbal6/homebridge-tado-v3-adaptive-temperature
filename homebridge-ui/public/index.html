@@ -6,34 +6,76 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="tado"><div class="box">
-  <div aria-live="polite"><h2 id="title">Looking for your Tado bridge…</h2><p class="soft" id="text"></p></div>
+<svg hidden>
+  <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M14 13.8V5a3 3 0 0 0-6 0v8.8a5 5 0 1 0 6 0Z"/><path d="M11 8v9"/><circle cx="11" cy="17.5" r="1.5" fill="currentColor"/><path d="M18 5h3m-3 4h2"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2C10 6 5 11 5 15a7 7 0 0 0 14 0c0-4-5-9-7-13Z"/><path d="M8.5 15a3.5 3.5 0 0 0 3.5 3.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M10 3c0 6-2 8-8 9 6 1 8 3 8 9 1-6 3-8 9-9-6-1-8-3-9-9ZM19 2v6m-3-3h6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-unlink" viewBox="0 0 24 24"><path d="m9 15 6-6M7 3v3M3 7h3m11 14v-3m4-1h-3M8 11l-3 3a4 4 0 0 0 5.7 5.7l3-3M16 13l3-3a4 4 0 0 0-5.7-5.7l-3 3"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v9H3ZM9 20v-7h6v7"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="5"/><path d="m12 11 8-8m-3 3 3 3m-6 0 2 2"/></symbol>
+</svg>
+<div class="tado">
+  <div id="setup" data-step="look">
+    <ol class="steps">
+      <li id="step1"><i><b>1</b><svg><use href="#i-check"/></svg></i>Prepare</li>
+      <li id="step2"><i><b>2</b></i>Pair bridge</li>
+      <li><i><b>3</b></i>Connected</li>
+    </ol>
+    <div class="hero">
+      <div class="art" aria-hidden="true">
+        <div class="tile"><div class="bridge"><i></i><i></i><i></i></div></div>
+        <span class="dash"></span><span class="join"><svg class="taken"><use href="#i-unlink"/></svg><svg class="ready"><use href="#i-check"/></svg></span><span class="dash"></span>
+        <div class="tile other"><svg class="taken"><use href="#i-home"/></svg><svg class="ready"><use href="#i-key"/></svg></div>
+      </div>
+      <p class="badge ready">Bridge found</p>
+      <div aria-live="polite"><h1 id="title">Looking for your Tado bridge…</h1><p id="text"></p></div>
+    </div>
 
-  <ol id="taken" hidden>
-    <li>Find the HomeKit code on the bridge or in its manual.</li>
-    <li>Remove the Tado bridge from Apple Home. Do not reset it.</li>
-  </ol>
+    <ol class="todo" id="taken" hidden>
+      <li><div><h3>Find your HomeKit code</h3><p>Look for the 8-digit code on your bridge or in its manual. You need it in the next step.</p></div></li>
+      <li><div><h3>Remove the bridge from Apple Home</h3><p>Open the Home app and remove the Tado bridge. <strong>Do not reset the bridge.</strong></p></div></li>
+    </ol>
+    <div id="wait"><p class="wait"><i class="spinner"></i><span id="waiting"></span></p><p class="small" id="after">Setup continues by itself once the bridge is available.</p></div>
 
-  <form id="ready" autocomplete="off" hidden>
-    <input id="code" aria-label="HomeKit code" inputmode="numeric" placeholder="123-45-678" maxlength="10" autocomplete="off" spellcheck="false">
-    <button class="b" id="link" disabled>Link</button>
-  </form>
+    <form id="ready" autocomplete="off" hidden>
+      <label for="code">HomeKit setup code</label>
+      <input id="code" inputmode="numeric" placeholder="123-45-678" maxlength="10" autocomplete="off" spellcheck="false" aria-describedby="hint">
+      <p class="small" id="hint">Enter the numbers only. Dashes are added for you.</p>
+      <button class="b" id="link" disabled>Link bridge</button>
+    </form>
+  </div>
 
   <div id="linked" hidden>
-    <p class="big" id="now"></p>
-    <p class="soft" id="more"></p>
-    <p class="gap" id="rooms" hidden><select id="room" aria-label="Room"></select></p>
-    <p class="gap soft">In the Tado app, turn off the schedule and Geofencing. Otherwise both keep changing the heating.</p>
-    <div class="option">
-      <label><input type="checkbox" id="adaptive" aria-describedby="about"> Adaptive Temperature</label>
-      <p class="soft" id="about">Apple Home only offers this for thermostats it knows. If you turn it on, this one uses the model number of an Aqara Thermostat Hub W200. This plugin is not made or approved by Aqara.</p>
-      <p id="restart" role="status" hidden>Choose Save, then restart Homebridge.</p>
+    <div class="top"><h2>Tado bridge</h2><span class="badge" id="contact" role="status">Connected</span></div>
+    <p id="rooms" hidden><label for="room">Which room should Apple Home control?</label><select id="room"></select></p>
+    <dl class="climate" id="climate">
+      <div><dt><svg><use href="#i-thermo"/></svg>Current</dt><dd id="current"></dd></div>
+      <div><dt><svg><use href="#i-target"/></svg>Target</dt><dd id="target"></dd></div>
+      <div><dt><svg><use href="#i-drop"/></svg>Humidity</dt><dd id="humidity"></dd></div>
+    </dl>
+    <div class="notice"><svg><use href="#i-info"/></svg><div><h3>Avoid conflicting heating controls</h3><p>Turn off the schedule and Geofencing in the Tado app, so they do not override your heating settings.</p></div></div>
+    <h2 class="section">Apple Home</h2>
+    <div class="setting">
+      <span class="icon"><svg><use href="#i-spark"/></svg></span>
+      <div>
+        <h3><label for="adaptive">Adaptive Temperature</label></h3>
+        <p id="about">Makes Adaptive Temperature available for your Tado thermostat in Apple Home.</p>
+        <details id="how"><summary>How compatibility works <svg><use href="#i-down"/></svg></summary><p>Apple Home only offers this for thermostats it knows. If you turn it on, this plugin uses the model number of an Aqara Thermostat Hub W200. This plugin is not made or approved by Aqara.</p></details>
+      </div>
+      <input type="checkbox" role="switch" id="adaptive" aria-describedby="about">
     </div>
-    <p class="gap"><button class="b text red" id="unlink">Unlink</button>
-      <span id="sure" hidden>Unlink this bridge?<br><button class="b text red" id="yes">Unlink</button><button class="b text" id="no">Cancel</button></span></p>
+    <p class="changed" id="restart" role="status" hidden>Choose Save, then restart Homebridge.</p>
+    <div class="end">
+      <button class="b text red" id="unlink"><svg><use href="#i-unlink"/></svg>Unlink bridge</button>
+      <div class="confirm" id="sure" hidden><h3>Unlink your Tado bridge?</h3><p>You need the HomeKit code to link it again.</p><div><button class="b text" id="no">Cancel</button><button class="b danger" id="yes">Unlink bridge</button></div></div>
+    </div>
   </div>
   <p class="error" id="error" role="alert" hidden></p>
-</div></div>
+</div>
 <script src="app.js"></script>
 </body>
 </html>
