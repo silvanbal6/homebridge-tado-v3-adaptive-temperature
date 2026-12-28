@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.2
+
+- New versions go to npm straight from GitHub, and npm shows which code they were made from. The plugin itself works the same.
+
 ## 1.6.1
 
 - You can install the plugin from the Homebridge UI.

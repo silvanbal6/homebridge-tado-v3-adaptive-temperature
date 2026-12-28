@@ -1,6 +1,6 @@
 {
   "name": "homebridge-tado-v3-adaptive-temperature",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "displayName": "Homebridge Tado V3 Adaptive Temperature",
   "description": "Control a wired Tado V3/V3+ thermostat from Apple Home over your own network, with Adaptive Temperature",
   "author": "silvanbal6",

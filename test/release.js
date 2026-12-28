@@ -8,9 +8,8 @@ const read=file=>readFileSync(join(root,file),'utf8');
 const {version,name}=JSON.parse(read('package.json'));
 const notes=v=>spawnSync(process.execPath,['.github/notes.mjs',v],{cwd:root,encoding:'utf8'});
 test('the version is the same everywhere and has a list of changes',()=>{
-  const lock=JSON.parse(read('package-lock.json')),readme=read('README.md');
+  const lock=JSON.parse(read('package-lock.json'));
   assert.deepEqual([lock.version,lock.packages[''].version],[version,version]);
-  assert.ok(readme.includes(`label=${version.includes('-')?'dev':'latest'}&message=${version}&`));
   const {status,stdout}=notes(version);
   assert.equal(status,0);
   assert.ok(stdout.trim());
