@@ -15,7 +15,7 @@ See [what changed](https://github.com/silvanbal6/homebridge-tado-v3-adaptive-tem
 
 - **Thermostat:** current temperature, target temperature within the limits of your Tado, heating on or off, and whether the Tado is heating right now
 - **Humidity:** as a separate sensor. Apple Home does not show it inside a Matter thermostat
-- **Adaptive Temperature (optional):** Apple Home chooses between At Home, Away, Night and Extended Away. You set the temperature of each one there
+- **Adaptive Temperature (optional):** Apple Home chooses between At Home, Away, Night and Extended Away. You set the temperature of each one there, and **Activity** under **Climate** shows the changes
 
 ## Before you install
 
