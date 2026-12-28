@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.6.3-beta.1
 
 - With Adaptive Temperature on, the thermostat tells Apple Home when and why the preset changes, for **Activity** under **Climate**.
 
