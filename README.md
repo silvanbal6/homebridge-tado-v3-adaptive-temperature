@@ -152,13 +152,6 @@ Adaptive Temperature is based on work by gongloo for [Home Assistant Matter Hub]
 
 This plugin was made with the help of AI tools.
 
-## Trademarks
+## Disclaimer
 
-This is an independent plugin. It is not made, approved or supported by any company named here. Their names are only used to say what the plugin works with.
-
-- Apple and HomeKit are trademarks of Apple Inc., registered in the U.S. and other countries and regions.
-- IOS is a trademark or registered trademark of Cisco in the U.S. and other countries.
-- Tado is a trademark of tado GmbH.
-- Aqara is a trademark of its owner.
-- Matter is a trademark of the Connectivity Standards Alliance.
-- Other names belong to their owners.
+This is an independent plugin. It is not made, approved or supported by any company named here. Their names are only used to say what the plugin works with, and all trademarks belong to their owners.
