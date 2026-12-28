@@ -1,6 +1,6 @@
 # Homebridge Tado V3 Adaptive Temperature
 
-[![Latest](https://img.shields.io/static/v1?label=latest&message=1.6.1&color=blue)](https://github.com/silvanbal6/homebridge-tado-v3-adaptive-temperature/releases)
+[![Latest](https://img.shields.io/npm/v/homebridge-tado-v3-adaptive-temperature?label=latest&color=blue)](https://www.npmjs.com/package/homebridge-tado-v3-adaptive-temperature)
 [![Homebridge](https://img.shields.io/static/v1?label=homebridge&message=2.6%2B&color=purple&logo=homebridge&logoColor=white)](https://homebridge.io)
 [![Node.js](https://img.shields.io/static/v1?label=node&message=22%20%7C%2024%20%7C%2026&color=brightgreen&logo=nodedotjs&logoColor=white)](https://nodejs.org)
 

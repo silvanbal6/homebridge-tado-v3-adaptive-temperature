@@ -11,7 +11,7 @@ A Homebridge plugin for a wired Tado V3/V3+ thermostat, in plain JavaScript with
 ## Releases
 
 - A new version number in `package.json` on `main` is published on GitHub and npm right away. Change it only when the owner asks for a release.
-- Use the same version in `package.json`, `package-lock.json` and `README.md`, and list the changes in `CHANGELOG.md`.
+- Use the same version in `package.json` and `package-lock.json`, and list the changes in `CHANGELOG.md`.
 
 ## Do not change
 
