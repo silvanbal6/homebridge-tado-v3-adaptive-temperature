@@ -12,6 +12,7 @@ A Homebridge plugin for a wired Tado V3/V3+ thermostat, in plain JavaScript with
 
 - A new version number in `package.json` on `main` is published on GitHub and npm right away. Change it only when the owner asks for a release.
 - Use the same version in `package.json` and `package-lock.json`, and list the changes in `CHANGELOG.md`.
+- A test version such as `1.7.0-beta.1` gets the npm tag `beta`. With the first one, add a `dev` badge to the README that reads that tag: `https://img.shields.io/npm/v/homebridge-tado-v3-adaptive-temperature/beta?label=dev&color=orange`.
 
 ## Do not change
 
