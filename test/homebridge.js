@@ -46,5 +46,5 @@ test('Homebridge still puts accessories on a server in the way the humidity sens
 });
 test('Homebridge brings the Matter classes the thermostat is made with',async()=>{
   const matter=await hostMatter();
-  for(const name of ['AttributeModel','CommandModel','FieldModel','ClusterType','TlvAny'])assert.ok(matter[name],name);
+  for(const name of ['AttributeModel','CommandModel','EventModel','FieldModel','ClusterType','TlvAny'])assert.ok(matter[name],name);
 });

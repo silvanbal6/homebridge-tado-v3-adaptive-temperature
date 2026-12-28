@@ -43,7 +43,9 @@ export async function placeBeside(accessory,extra,log,MatterServer){
   return beside;
 }
 const id=n=>0x13490000+n;
-export function adaptiveServer(Base,{AttributeModel,CommandModel,FieldModel,ClusterType,TlvAny},log,changed){
+// Why the preset changed, as seen on the W200. The meaning of its other numbers is unknown.
+const reasons={held:1,resumed:3,followed:5};
+export function adaptiveServer(Base,{AttributeModel,CommandModel,EventModel,FieldModel,ClusterType,TlvAny},log,changed){
   const schema=Base.schema.clone();
   // Apple writes a cooling temperature into every preset, also for a thermostat that only heats. Matter would refuse
   // that, so allow it. The changed structure needs its own name, or the standard one is used after all.
@@ -74,11 +76,16 @@ export function adaptiveServer(Base,{AttributeModel,CommandModel,FieldModel,Clus
     attribute(0x11,'AppleReady','struct',RW,'N',[field(0,'ready','bool'),field(1,'detail','uint8',{conformance:'O',quality:'X'})]),
     attribute(0x12,'AppleMayChangeMode','bool',RW,'N'),
     attribute(0x13,'AppleNoArrivalPrediction','bool',RW,'N'),
-    ...[3,4,5,6,7,8,9].map(n=>new CommandModel({id:id(0xf0+n),name:`AppleF${n}`,direction:'request',response:'status',conformance:'M',access:'O',type:'any'}))
+    ...[3,4,5,6,7,8,9].map(n=>new CommandModel({id:id(0xf0+n),name:`AppleF${n}`,direction:'request',response:'status',conformance:'M',access:'O',type:'any'})),
+    // The home hub fills Activity in Apple Home from this event.
+    new EventModel({id:id(0),name:'ApplePresetChanged',conformance:'M',priority:'info',access:'V',children:[
+      field(0,'reason','uint8'),field(1,'presetHandle','octstr',{quality:'X'}),field(2,'presetScenario','enum8'),
+      field(3,'coolingSetpoint','temperature',{conformance:'O'}),field(4,'heatingSetpoint','temperature',{conformance:'O'}),
+      field(5,'systemMode','enum8')]})
   );
   const Extended=Base.for(ClusterType(schema),schema).with('Heating','Presets').set({
     appleEnabled:true,appleScheduledPreset:null,appleNextPreset:null,appleScheduledUntil:null,appleManualHold:null,
-    appleVersion:1,appleResumeAtNextEvent:true,appleLastChange:1,
+    appleVersion:1,appleResumeAtNextEvent:true,appleLastChange:reasons.followed,
     // Handle 3 is an internal "going to sleep" preset on the W200, which takes no part.
     appleParticipation:[1,2,3,4,5].map(n=>({presetHandle:Uint8Array.of(n),mode:n===3?0:1,enabled:n!==3})),
     appleReady:{ready:true,detail:null},appleMayChangeMode:false,appleNoArrivalPrediction:false,
@@ -123,12 +130,22 @@ export function adaptiveServer(Base,{AttributeModel,CommandModel,FieldModel,Clus
     async [Symbol.asyncDispose](){clearTimeout(timers.get(this.endpoint));await super[Symbol.asyncDispose]?.()}
     get following(){return this.state.appleEnabled&&this.state.appleReady.ready}
     // Every way of choosing a preset ends up here, and following a preset always ends a manual hold.
-    setActivePresetRequest({presetHandle}){
+    setActivePresetRequest({presetHandle},reason=reasons.followed){
+      const s=this.state,before=s.activePresetHandle;
       super.setActivePresetRequest({presetHandle});
-      const s=this.state,chosen=s.persistedPresets.find(p=>same(p.presetHandle,presetHandle));
       s.appleScheduledPreset=presetHandle;
-      if(chosen)s.appleLastChange=chosen.presetScenario;else s.appleScheduledUntil=null;
+      if(presetHandle===null)s.appleScheduledUntil=null;
+      else if(!same(before,presetHandle))this.report(reason);
       this.clearHold();
+    }
+    // For a change by hand this names the preset that was active until then.
+    report(reason){
+      const s=this.state,preset=s.persistedPresets.find(p=>same(p.presetHandle,s.appleScheduledPreset));
+      s.appleLastChange=reason;
+      if(!preset)return;
+      const {presetHandle,presetScenario,coolingSetpoint,heatingSetpoint}=preset;
+      this.events.applePresetChanged.emit({reason,presetHandle,presetScenario,systemMode:s.systemMode,
+        ...coolingSetpoint!=null&&{coolingSetpoint},...heatingSetpoint!=null&&{heatingSetpoint}},this.context);
     }
     clearHold(){
       Object.assign(this.state,{temperatureSetpointHold:0,temperatureSetpointHoldDuration:null,
@@ -136,13 +153,14 @@ export function adaptiveServer(Base,{AttributeModel,CommandModel,FieldModel,Clus
     }
     // The setpoint stays as it is. The scheduled preset is kept, so it can come back afterwards.
     hold(resume,minutes){
-      const duration=!resume&&minutes>0?Math.min(1440,Math.trunc(minutes)):null;
+      const duration=!resume&&minutes>0?Math.min(1440,Math.trunc(minutes)):null,started=this.state.appleManualHold===null;
       Object.assign(this.state,{activePresetHandle:null,temperatureSetpointHold:1,temperatureSetpointHoldDuration:duration,
         setpointHoldExpiryTimestamp:duration&&now()+duration*60,appleManualHold:2,appleResumeAtNextEvent:resume});
+      if(started)this.report(reasons.held);
     }
     resume(){
       const s=this.state,scheduled=s.appleScheduledPreset;
-      if(this.following&&s.persistedPresets.some(p=>same(p.presetHandle,scheduled)))this.setActivePresetRequest({presetHandle:scheduled});
+      if(this.following&&s.persistedPresets.some(p=>same(p.presetHandle,scheduled)))this.setActivePresetRequest({presetHandle:scheduled},reasons.resumed);
       else this.clearHold();
     }
     targetChanged(value,old){
@@ -154,8 +172,8 @@ export function adaptiveServer(Base,{AttributeModel,CommandModel,FieldModel,Clus
     enabledChanged(value){log.info('Apple Home turned Adaptive Temperature %s',value?'on':'off')}
     // Matter drops the active preset when someone sets a temperature by hand. Apple expects a hold in that case.
     activeChanged(value){
-      const s=this.state;
-      if(value!==null)log.info('Preset: %s',{1:'At Home',2:'Away',3:'Night',5:'Extended Away',6:'Going to sleep'}[s.appleLastChange]??'other');
+      const s=this.state,scenario=s.persistedPresets.find(p=>same(p.presetHandle,value))?.presetScenario;
+      if(value!==null)log.info('Preset: %s',{1:'At Home',2:'Away',3:'Night',5:'Extended Away',6:'Going to sleep'}[scenario]??'other');
       else if(s.appleScheduledPreset!==null&&s.activePresetHandle===null&&s.temperatureSetpointHold===0&&this.following)this.hold(true);
     }
     presetsChanged(presets){
