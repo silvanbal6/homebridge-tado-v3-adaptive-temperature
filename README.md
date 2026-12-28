@@ -1,6 +1,6 @@
 # Homebridge Tado V3 Adaptive Temperature
 
-[![Latest](https://img.shields.io/static/v1?label=latest&message=1.6.0&color=blue)](https://github.com/silvanbal6/homebridge-tado-v3-adaptive-temperature/releases)
+[![Latest](https://img.shields.io/static/v1?label=latest&message=1.6.1&color=blue)](https://github.com/silvanbal6/homebridge-tado-v3-adaptive-temperature/releases)
 [![Homebridge](https://img.shields.io/static/v1?label=homebridge&message=2.6%2B&color=purple&logo=homebridge&logoColor=white)](https://homebridge.io)
 [![Node.js](https://img.shields.io/static/v1?label=node&message=22%20%7C%2024%20%7C%2026&color=brightgreen&logo=nodedotjs&logoColor=white)](https://nodejs.org)
 
@@ -46,26 +46,11 @@ You need:
 - an Apple home hub that supports Matter, on the same network as Homebridge, with IPv6
 
 1. Back up Homebridge.
-2. Download the `.tgz` file from the [latest release](https://github.com/silvanbal6/homebridge-tado-v3-adaptive-temperature/releases).
-3. Copy the file to the machine that runs Homebridge, then install it. Use the real path to the file.
+2. In the Homebridge UI, open **Plugins**, search for `homebridge-tado-v3-adaptive-temperature` and install it.
+3. Add the [configuration](#configuration) below.
+4. Restart Homebridge itself, not just the child bridge. Do this after every update too.
 
-   With the Raspberry Pi image, the Debian/Ubuntu package or Docker, use the terminal in the Homebridge UI. In Docker, the folder is usually `/homebridge` instead:
-
-   ```sh
-   cd /var/lib/homebridge
-   npm install /path/to/homebridge-tado-v3-adaptive-temperature-1.6.0.tgz
-   ```
-
-   If you installed Homebridge yourself with `npm install -g`:
-
-   ```sh
-   sudo npm install -g /path/to/homebridge-tado-v3-adaptive-temperature-1.6.0.tgz
-   ```
-
-4. Add the [configuration](#configuration) below.
-5. Restart Homebridge itself, not just the child bridge. Do this after every update too.
-
-New versions are not offered in the Homebridge UI. Install them from the releases page.
+Without the Homebridge UI, install it with `sudo npm install -g homebridge-tado-v3-adaptive-temperature`.
 
 ## Setup
 

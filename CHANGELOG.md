@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.1
+
+- You can install the plugin from the Homebridge UI.
+
 ## 1.6.0
 
 - New design for the settings page, with the setup in steps and the current temperature, target and humidity at the top.
