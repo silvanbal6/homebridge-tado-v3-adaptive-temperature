@@ -1,8 +1,10 @@
 # Homebridge Tado V3 Adaptive Temperature
 
 [![Latest](https://img.shields.io/npm/v/homebridge-tado-v3-adaptive-temperature?label=latest&color=blue)](https://www.npmjs.com/package/homebridge-tado-v3-adaptive-temperature)
-[![Homebridge](https://img.shields.io/static/v1?label=homebridge&message=2.6%2B&color=purple&logo=homebridge&logoColor=white)](https://homebridge.io)
-[![Node.js](https://img.shields.io/static/v1?label=node&message=22%20%7C%2024%20%7C%2026&color=brightgreen&logo=nodedotjs&logoColor=white)](https://nodejs.org)
+[![Dev](https://img.shields.io/github/v/release/silvanbal6/homebridge-tado-v3-adaptive-temperature?include_prereleases&label=dev&color=orange)](https://github.com/silvanbal6/homebridge-tado-v3-adaptive-temperature/releases)
+[![Tests](https://img.shields.io/github/actions/workflow/status/silvanbal6/homebridge-tado-v3-adaptive-temperature/test.yml?branch=main&label=tests)](https://github.com/silvanbal6/homebridge-tado-v3-adaptive-temperature/actions/workflows/test.yml)
+[![Homebridge](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fregistry.npmjs.org%2Fhomebridge-tado-v3-adaptive-temperature%2Flatest&query=%24.engines.homebridge&label=homebridge&color=purple&logo=homebridge&logoColor=white)](https://homebridge.io)
+[![Node.js](https://img.shields.io/node/v/homebridge-tado-v3-adaptive-temperature?label=node&color=brightgreen&logo=nodedotjs&logoColor=white)](https://nodejs.org)
 
 Control a wired Tado V3/V3+ thermostat from Apple Home, with humidity and Adaptive Temperature. The plugin talks to the Tado Internet Bridge over your own network, without a Tado account or cloud.
 
