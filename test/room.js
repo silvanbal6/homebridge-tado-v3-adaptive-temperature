@@ -153,6 +153,7 @@ test('publishes one external thermostat that follows and holds presets',async()=
     const beside=new Endpoint(run.placed[1].deviceType,{id:'humidity',...run.placed[1].clusters});
     await node.add(beside);
     assert.equal(beside.state.relativeHumidityMeasurement.measuredValue,null);
+    const changes=[];room.events.thermostat.applePresetChanged.on(e=>void changes.push(e));
     const s=()=>room.state.thermostat,lock=async({thermostat,context:{transaction}})=>{await transaction.addResources(thermostat);await transaction.begin();return thermostat};
     // A change can lead to further ones. Give each its turn, also on a busy computer.
     const settle=async()=>{for(let i=0;i<4;i++){await new Promise(r=>setTimeout(r,25));await room.act(async agent=>{await lock(agent)})}};
@@ -172,14 +173,20 @@ test('publishes one external thermostat that follows and holds presets',async()=
     // Occupied, Unoccupied, GoingToSleep, Sleep and Vacation in the Matter preset scenario enumeration.
     assert.deepEqual(s().presets.map(p=>[p.presetScenario,p.heatingSetpoint]),[[1,2100],[2,1600],[6,2100],[3,1800],[5,1300]]);
     for(const [n,target] of [[1,2100],[2,1600],[4,1800],[5,1300]]){await follow(n);isFollowing(n,target);near(s().appleScheduledUntil,now()+86400)}
+    // Apple Home makes its Activity from these events.
+    const events=()=>changes.splice(0).map(e=>[e.reason,...e.presetHandle,e.presetScenario,e.heatingSetpoint,e.systemMode]);
+    assert.deepEqual(events(),[[5,1,1,2100,4],[5,2,2,1600,4],[5,4,3,1800,4],[5,5,5,1300,4]]);
+    await follow(5);assert.deepEqual(events(),[]);
     // A change by hand holds until the next event. Then the other two durations, and back.
     await room.set({thermostat:{occupiedHeatingSetpoint:2250}});await settle();
-    isHold(true);assert.equal(s().occupiedHeatingSetpoint,2250);assert.deepEqual([...s().appleScheduledPreset],[5]);
+    isHold(true);assert.deepEqual([s().occupiedHeatingSetpoint,s().appleLastChange],[2250,1]);assert.deepEqual([...s().appleScheduledPreset],[5]);
     await holding(false,180);isHold(false,180);
     await holding(false);isHold(false);
     await holding(true);isHold(true);
+    assert.deepEqual(events(),[[1,5,5,1300,4]]);
     // End Hold returns to the preset.
     await room.set({thermostat:{temperatureSetpointHold:0}});await settle();isFollowing(5,1300);
+    assert.equal(s().appleLastChange,3);assert.deepEqual(events(),[[3,5,5,1300,4]]);
     // So does a new preset, and a hold that runs out.
     await room.set({thermostat:{occupiedHeatingSetpoint:2250}});await settle();await follow(1);isFollowing(1,2100);
     await holding(false,60);await act(t=>{t.state.setpointHoldExpiryTimestamp=now()});await settle();isFollowing(1,2100);

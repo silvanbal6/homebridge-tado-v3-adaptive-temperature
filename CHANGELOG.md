@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- With Adaptive Temperature on, the thermostat tells Apple Home when and why the preset changes, for **Activity** under **Climate**.
+
 ## 1.6.2
 
 - New versions go to npm straight from GitHub, and npm shows which code they were made from. The plugin itself works the same.
