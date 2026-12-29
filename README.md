@@ -2,6 +2,7 @@
 
 [![Latest](https://img.shields.io/npm/v/homebridge-tado-v3-adaptive-temperature?label=latest&color=blue)](https://www.npmjs.com/package/homebridge-tado-v3-adaptive-temperature)
 [![Dev](https://img.shields.io/npm/v/homebridge-tado-v3-adaptive-temperature/beta?label=dev&color=orange)](https://www.npmjs.com/package/homebridge-tado-v3-adaptive-temperature?activeTab=versions)
+[![Downloads](https://img.shields.io/npm/dw/homebridge-tado-v3-adaptive-temperature?label=downloads&color=teal)](https://www.npmjs.com/package/homebridge-tado-v3-adaptive-temperature)
 [![Tests](https://img.shields.io/github/actions/workflow/status/silvanbal6/homebridge-tado-v3-adaptive-temperature/test.yml?branch=main&label=tests)](https://github.com/silvanbal6/homebridge-tado-v3-adaptive-temperature/actions/workflows/test.yml)
 [![Homebridge](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fregistry.npmjs.org%2Fhomebridge-tado-v3-adaptive-temperature%2Flatest&query=%24.engines.homebridge&label=homebridge&color=purple&logo=homebridge&logoColor=white)](https://homebridge.io)
 [![Node.js](https://img.shields.io/node/v/homebridge-tado-v3-adaptive-temperature?label=node&color=brightgreen&logo=nodedotjs&logoColor=white)](https://nodejs.org)
