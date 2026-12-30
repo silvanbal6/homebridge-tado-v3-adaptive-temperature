@@ -12,6 +12,8 @@ Control a wired Tado V3/V3+ thermostat from Apple Home, with humidity and Adapti
 Found a problem? [Report it here](https://github.com/silvanbal6/homebridge-tado-v3-adaptive-temperature/issues).
 See [what changed](https://github.com/silvanbal6/homebridge-tado-v3-adaptive-temperature/blob/main/CHANGELOG.md) in each version.
 
+For Tado X, use [homebridge-tado-x-adaptive-temperature](https://www.npmjs.com/package/homebridge-tado-x-adaptive-temperature).
+
 ## What you get in Apple Home
 
 - **Thermostat:** current temperature, target temperature within the limits of your Tado, heating on or off, and whether the Tado is heating right now
